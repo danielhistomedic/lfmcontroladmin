@@ -13,15 +13,22 @@ Documentar obligatoriamente el código nuevo o modificado conforme a la regla PH
 
 Al homologar vistas, reutilizar los estilos realmente cargados y conservar bloques PHP, metadatos y atributos funcionales de controles. Cambiar asociaciones for/id solo después de verificar el control real; no modificar controladores ni modelos por un ajuste de presentación.
 
-En módulos existentes y nuevos que generen presentación, aplicar la [fuente estándar Arial, Helvetica, sans-serif](../../rules/controlesforms.md#tipografia-estandar). Reutilizar la carga y los recursos comunes; no crear excepciones tipográficas por módulo ni modificar fuentes de iconos.
+En módulos existentes y nuevos que generen presentación, aplicar la [fuente de la vista (MS Reference Sans Serif en la nueva plantilla)](../../rules/controlesforms.md#tipografia-estandar). Reutilizar la carga y los recursos comunes; no crear excepciones tipográficas por módulo ni modificar fuentes de iconos.
 
 Al crear o modificar módulos con formularios, incluidos accesos independientes y Login, aplicar el [estándar común de labels](../../rules/controlesforms.md#labels-estandar). Reutilizar form-labels.css mediante Template/font_family.php; no añadir variantes por módulo ni cambiar contratos, for/id o controles por homologar etiquetas.
 
 En módulos existentes y nuevos con captura o filtros, incluido Login, aplicar el [estándar común de campos](../../rules/controlesforms.md#campos-estandar). Reutilizar form-controls.css, sus variables y la carga compartida; no crear tamaños por módulo ni modificar contratos, tipos, valores o validaciones por un cambio visual.
 Al crear o modificar vistas, incluido Login, garantizar la carga del estándar común: input, textarea y select/Select2 con fondo blanco normal, borde neutro y sin sombra; borde azul claro y sombra suave solo con foco (o Select2 abierto). Conservar texto legible en ambos temas y los estados de validación y readonly/disabled según la regla central.
 
-Al construir vistas con listas usar el [diseño DataTables aprobado de OCC](../../rules/datatables.md), sus recursos compartidos y LfmTables.create(). Conservar IDs, columnas, renderizadores, rutas y contratos JSON; no cambiar consultas ni permisos por presentar la tabla. Mantener alias/clases usados por exportaciones especiales y la revisión de caché de los recursos.
+Al construir vistas con listas usar el [diseño DataTables según la plantilla](../../rules/datatables.md), sus recursos compartidos y LfmTables.create(). Conservar IDs, columnas, renderizadores, rutas y contratos JSON; no cambiar consultas ni permisos por presentar la tabla. Mantener alias/clases usados por exportaciones especiales y la revisión de caché de los recursos.
 
 Al modificar vistas de listas actuales o nuevas, conservar las correcciones de FixedHeader y búsqueda de ancho fijo también en modales/pestañas. Usar la localización española existente o verificar el archivo real antes de declarar language.url; no introducir rutas de traducción inexistentes. Mantener estos ajustes en recursos compartidos sin modificar PHP, consultas, contratos o permisos por una corrección visual.
 
-Aplicar la sección de paginación activa legible de la regla central: número blanco sobre turquesa en reposo, hover, foco y pulsación, en claro/oscuro. Corregir únicamente su CSS compartido sin alterar medidas globales de botones, navegación ni permisos.
+Aplicar la sección de paginación activa legible de la regla central: colores activos según la plantilla en reposo, hover, foco y pulsación, en claro/oscuro. Corregir únicamente su CSS compartido sin alterar medidas globales de botones, navegación ni permisos.
+
+En todos los módulos actuales y nuevos con `.lfm-modulo`, usar MS Reference Sans Serif con Arial y sans-serif como alternativas. Aplicar 11 px y peso 500 a etiquetas de formulario, 12 px a contenido, campos, botones, pestañas, textos de tarjetas, tablas y paginación, y 14 px a títulos y cifras de indicadores. Esta escala prevalece sobre las medidas generales de texto. Conservar iconos, dimensiones funcionales y estados.
+En la nueva plantilla, seguir [DataTables de Proyecto de Venta](../../rules/datatables.md#tablas-modulares). La barra superior adaptable reúne cantidad, acciones autorizadas, búsqueda y paginación. Mostrar el conteo y la selección debajo de la tabla. Fuera de la nueva plantilla conservar la paginación inferior de Órdenes de Compra Clientes.
+
+En las DataTables de la nueva plantilla, aplicar el [estándar de Ver Detalle](../../rules/datatables.md#ver-detalle). Conservar el tipo de control, el nombre accesible, los atributos de la fila y el permiso de lectura al renderizar la acción compacta.
+
+Al trabajar con navegación, aplicar el [estándar del menú lateral](../../rules/controlesforms.md#menu-lateral) en todos los módulos actuales y nuevos. Reutilizar Template/aside.php y la carga común de estilos. Conservar las condiciones de acceso y las rutas.

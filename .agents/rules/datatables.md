@@ -1,11 +1,32 @@
 ---
 trigger: model_decision
-description: Aplicar el diseño DataTables aprobado de Órdenes de Compra Clientes a listas actuales y nuevas.
+description: DataTables de la nueva plantilla LFM y compatibilidad con vistas anteriores.
 ---
-# DataTables — diseño aprobado de Órdenes de Compra Clientes
+# DataTables de LFM Control
 
-## Referencia y alcance
-La referencia es el diseño revisado y aprobado por el usuario en Seguimiento → Órdenes de Compra Clientes (`Views/Seguimiento/ordenes_cliente.php`, `Assets/app/js/ordenes_cliente.js`). Aplicarlo a las DataTables actuales y nuevas del portal. Adaptar IDs, columnas y permisos al módulo. Las tablas HTML con navegación propia mantienen su contrato; no convertirlas en DataTables ni añadir tablas a Login por esta regla.
+<a id="tablas-modulares"></a>
+## Nueva plantilla de módulos actuales y nuevos
+
+La referencia son las tablas de Proyectos y Partidas de `Views/Seguimiento/proyecto_venta.php`. Dentro de `.lfm-modulo` prevalece esta sección sobre las medidas, colores y posiciones anteriores. Reutilizar `Assets/app/css/lfm-modulo.css` y `LfmTables.create()` de `Assets/app/js/datatable-layout.js`. El gestor añade `.lfm-tabla-modulo` antes de medir para mantener el estilo en scrollX y FixedHeader.
+
+- Usar un solo panel. La barra superior flex permite saltos de línea, separación y margen inferior de 8 px. Ordenar cantidad, Excel y Columnas según autorización, búsqueda de 175 px y paginación. Dejar conteo y selección debajo. Mantener el desplazamiento horizontal dentro de la tabla.
+- Aplicar la [escala de la plantilla](controlesforms.md#tipografia-estandar). Usar MS Reference Sans Serif a 12 px en toda la tabla, incluidos títulos de columna con peso 600, filtros, acciones, etiquetas de barra, conteo y páginas. Conservar filtros cuadrados de 34 px. Selector de cantidad, botones de barra y enlaces de página con altura mínima de 38 px y radio de 6 px. Separar las páginas 4 px.
+- Celdas con padding de 8 px vertical y 7 px horizontal, sin bordes laterales. En claro, cabecera #EEF4FA con texto #324B65, filas blancas, hover #F5F8FC y selección #EAF3FC. En oscuro, cabecera #263C55 con texto #EDF3FB, filtros sobre #202B3A con campos #263242, filas #202B3A y #293646, hover #32465C y selección #1E527E o #28618E al apuntar.
+- Mantener la página activa legible en reposo, hover, foco y pulsación. En claro usar texto #155A9B sobre #EAF3FC con borde #3579B6. En oscuro usar blanco sobre #1764A5 con borde #9ACEFF. Conservar foco visible, aria-current, estados deshabilitados y contraste mínimo 4.5:1.
+- Validar los dos temas y anchos de escritorio y móvil con datos sintéticos. Comprobar encabezados clonados, pestañas, tablas de detalle, cambio de página y ausencia de paginación duplicada. Mantener filtros, permisos, exportaciones, consultas y paginación local o remota del módulo.
+
+<a id="ver-detalle"></a>
+### Ver Detalle en filas de DataTables
+
+En todos los módulos actuales y nuevos con `.lfm-modulo`, la acción de fila «Ver Detalle» sigue la referencia de `.btnVerDetalleProyecto` en `Assets/app/css/seguimiento_proyecto_venta.css`. Esta excepción a las medidas generales de botones se limita a esa acción. Las herramientas superiores, paginación y otras acciones conservan sus propias reglas.
+
+- Usar MS Reference Sans Serif de 12 px, peso 400, interlineado de 20 px, altura mínima de 28 px, padding de 3 px vertical y 8 px horizontal y gap de 2 px. Mantener el icono de ojo y el texto visible.
+- En reposo usar texto de acento legible, fondo transparente, borde suave de 1 px y sin sombra. Al pasar el cursor o recibir foco visible, aplicar fondo suave y borde del color del texto. Para teclado añadir contorno de 2 px con separación de 2 px. Usar los colores del tema en claro y oscuro.
+- Conservar eventos, atributos de fila, accesibilidad y permisos. Verificar el resultado después de cada redibujado, incluso si JavaScript añade clases de acción principal. No añadir acciones a listados que carezcan de ellas.
+
+## Vistas fuera de la nueva plantilla
+
+Conservar el diseño de Órdenes de Compra Clientes en las vistas sin `.lfm-modulo`. Las siguientes secciones de composición, tipografía, controles y paginación describen ese diseño. Las tablas HTML con navegación propia conservan su contrato.
 
 ## Composición aprobada
 Conservar el contenedor o tarjeta de la vista. El wrapper de DataTables no añade tarjeta, borde, sombra, fondo ni padding interior adicionales, ni cambia títulos/KPIs del módulo.
@@ -14,7 +35,7 @@ Después de la tabla y su scroll horizontal, mostrar conteo y selección (margen
 En ancho menor de 768 px, apilar los controles en una columna, con separación 12 px; permitir que la paginación se adapte. El scroll horizontal pertenece al cuerpo de DataTables. El contenedor exterior permite desplegar Columnas sin recortarlo ni crear un segundo scroll vertical que oculte los controles.
 
 ## Tipografía, cabeceras y filas
-Usar [Arial, Helvetica, sans-serif](controlesforms.md#tipografia-estandar). La primera fila de títulos tiene fondo `#00809F`, texto blanco, centrado, 12 px, peso efectivo 500 y padding 8 px 21 px 8 px 10 px (incluye la reserva para indicadores de orden), comprobados en navegador sobre el piloto aprobado. Aplicar el mismo acabado a los clones de scroll/FixedHeader; la cabecera interna de medición tiene altura efectiva cero.
+Usar [la familia de la vista (MS Reference Sans Serif en la nueva plantilla)](controlesforms.md#tipografia-estandar). La primera fila de títulos tiene fondo `#00809F`, texto blanco, centrado, 12 px, peso efectivo 500 y padding 8 px 21 px 8 px 10 px (incluye la reserva para indicadores de orden), comprobados en navegador sobre el piloto aprobado. Aplicar el mismo acabado a los clones de scroll/FixedHeader; la cabecera interna de medición tiene altura efectiva cero.
 El cuerpo usa 13 px, padding 7 px 10 px, interlineado 1.4 y alineación vertical al centro, con bordes suaves `#CBD5E1`, filas alternadas y hover. Conservar alineación y pesos semánticos de cada columna; importes a la derecha con cifras tabulares y moneda identificada. Los estados combinan texto y color, conservando su significado propio.
 Respetar claro/oscuro y mantener contraste de filas, selección, badges y menús. En oscuro usar superficies del tema, borde `#53657D`, texto `#EDF2F7` y texto secundario `#CBD5E1`. La cabecera turquesa conserva texto blanco.
 
@@ -30,7 +51,8 @@ Definir las excepciones en la capa `lfm-dt-controls`, cargada antes de las capas
 ## Paginación activa legible
 La página activa de la paginación mantiene texto blanco #FFFFFF sobre fondo y borde turquesa #00809F en ambos temas y en reposo, hover, foco y pulsación; el número nunca debe tomar el mismo color del fondo ni desaparecer. Resolver la cascada en datatable-layout.css, dentro de lfm-dt-table y limitada a .lfm-dt-wrapper .page-item.active > .page-link; conservar el indicador de foco, aria-current, navegación, tamaños y estados inactivos/deshabilitados. Comprobar el texto y su contraste efectivo (mínimo 4.5:1), no solo la existencia del botón o el cambio de página.
 
-## Correcciones visuales obligatorias
+## Correcciones comunes
+Aplicar a ambas variantes respetando la escala, los colores y la distribución de cada una.
 Mantener filtros de 34 px de altura y altura mínima, padding 6 px 8 px y radio cero también cuando FixedHeader saque la cabecera del wrapper (estados floating y locked). El estilo general de formularios no debe devolverlos a 38 px ni redondearlos.
 La búsqueda conserva 175 px de ancho, 38 px de alto y radio cero en escritorio y móvil, incluso dentro de modales/pestañas con CSS local de ancho 100% o flex. Resolver la cascada y el encogimiento/crecimiento flex desde datatable-layout.css; no duplicar reglas por módulo ni modificar controles ajenos a la tabla.
 En oscuro, adaptar las superficies existentes de tarjeta, panel de tabla y modal, sus encabezados neutros, pestañas, bordes, texto normal/secundario, selección y paginación. Usar superficie principal #1D2735 y secundaria #253346 con los colores de texto/borde indicados arriba; conservar los encabezados con color funcional. No crear una tarjeta interior ni recolorear toda la página por corregir una tabla.
@@ -50,5 +72,5 @@ Conservar Excel existente y su autorización; la homologación no añade exporta
 Conservar Columnas y restauración de visibilidad; se puede ofrecer ese selector sin añadir Excel donde no existía exportación. Mantener los aliases necesarios para reglas que ocultan Excel en listas especiales. La visibilidad de botones no sustituye autorización backend. No crear permisos ni registros al abrir vistas.
 
 ## Validación
-Comparar la lista de OCC antes/después de extraer el diseño compartido con iguales datos sintéticos y hojas reales: orden/posición de controles, medidas, tipografía, cabeceras, ausencia de marco interior, conteo y paginación. Comprobar escritorio/móvil y ambos temas, scroll local y que Columnas no recorte ni desplace verticalmente los controles.
+Comparar cada lista con la referencia de su plantilla con iguales datos sintéticos y hojas reales: orden/posición de controles, medidas, tipografía, cabeceras, ausencia de marco interior, conteo y paginación. Comprobar escritorio/móvil y ambos temas, scroll local y que Columnas no recorte ni desplace verticalmente los controles.
 Probar filtros globales/por columna combinados, limpieza, selección, orden, paginación, visibilidad/restauración, Excel sin HTML/acciones, permisos y exportadores especiales según el cambio. Revisar reinicialización, duplicados y contratos de listas remotas sin nuevas consultas por ajuste visual. Validar sintaxis de PHP/JS y separar comprobaciones aisladas de recorridos con sesión/backend. No conectar a producción para validar presentación. Para cada tabla afectada, renderizar su vista/contexto y sus hojas compartidas, locales e inline reales con datos sintéticos; no basta un ejemplo del componente común. Revisar 1440 y 390 px en claro/oscuro, más 320 y 768 px cuando cambie adaptación. Cubrir cabecera flotante al desplazar, pestañas/modales visibles, selección, etiquetas de fondo claro, controles deshabilitados y pie de tablas largas. Registrar medidas calculadas, capturas y cobertura; comprobar que no se soliciten archivos de idioma inexistentes. Las cifras de una auditoría anterior no acreditan módulos o cambios posteriores.

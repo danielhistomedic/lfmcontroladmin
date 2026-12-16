@@ -15,3 +15,28 @@
 )) {
     font-family: var(--font-family-report) !important;
 }
+
+/* La navegación compartida está fuera del contenedor de cada módulo. */
+#sidebar-left {
+    --font-family-base: "MS Reference Sans Serif", Arial, sans-serif;
+    --font-family-report: var(--font-family-base);
+}
+#sidebar-left .sidebar-header .sidebar-title {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: normal;
+}
+#sidebar-left #menu .nav-link,
+#sidebar-left #menu .nav-link > span {
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: normal;
+}
+#sidebar-left #menu .nav-children .nav-link {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+#sidebar-left .sidebar-widget.widget-tasks > p {
+    font-size: 11px;
+    font-weight: 400;
+}

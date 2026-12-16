@@ -6,10 +6,14 @@ description: "Validar cambios PHP, API, interfaz y MySQL mediante pruebas funcio
 Leer [instructions.md](instructions.md) completo y aplicar [AGENTS.md](../../../AGENTS.md) antes de trabajar.
 Leer las reglas aplicables enlazadas desde AGENTS.md. Verificar recursos en el portal real y realizar las fases secuencialmente cuando no exista delegación autorizada.
 
-Para presentación de módulos actuales y nuevos aplicar la [fuente estándar Arial, Helvetica, sans-serif](../../rules/controlesforms.md#tipografia-estandar).
+Para presentación de módulos actuales y nuevos aplicar la [fuente de la vista (MS Reference Sans Serif en la nueva plantilla)](../../rules/controlesforms.md#tipografia-estandar).
 
 Para formularios y presentación de módulos actuales o nuevos, incluido Login, aplicar el [estándar obligatorio de labels](../../rules/controlesforms.md#labels-estandar).
 
 Para campos de módulos actuales y nuevos, incluido Login, aplicar el [estándar de input, textarea y select](../../rules/controlesforms.md#campos-estandar): fondo blanco y borde neutro sin sombra en reposo; borde azul claro y sombra suave solo con foco, también en Select2.
 
-Para trabajo con listas, aplicar el [diseño DataTables aprobado de Órdenes de Compra Clientes](../../rules/datatables.md), incluidas sus correcciones de FixedHeader, búsqueda móvil, contraste, paginación activa legible y localización; conservar contratos y permisos del módulo.
+Aplicar la [escala de 11, 12 y 14 px](../../rules/controlesforms.md#tipografia-estandar) en la nueva plantilla. Para listas seguir [DataTables con paginación superior](../../rules/datatables.md#tablas-modulares).
+
+En las DataTables de la nueva plantilla, aplicar el [estándar de Ver Detalle](../../rules/datatables.md#ver-detalle).
+
+Al trabajar con navegación, aplicar el [estándar del menú lateral](../../rules/controlesforms.md#menu-lateral) en todos los módulos actuales y nuevos.

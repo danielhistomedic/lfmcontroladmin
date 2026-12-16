@@ -187,7 +187,6 @@ html.dark .seguimiento-ordenes-cliente .btn-close { filter: invert(1); }
 /* Tarjetas principales: mismo relieve en lista, indicadores, calendario y detalle;
  * se excluyen las tarjetas anidadas de la bitácora. */
 .seguimiento-ordenes-cliente #panel_detalle > div > .card,
-.seguimiento-ordenes-cliente :is(#panel_lista_registros, #panel_calendario_entregas),
 .seguimiento-ordenes-cliente #panel_kpis .kpi-card {
     border: 1px solid #b2c4d7 !important;
     box-shadow: 0 2px 5px rgba(15, 40, 70, .10), 0 8px 20px rgba(15, 40, 70, .10) !important;
@@ -227,7 +226,6 @@ html.dark .seguimiento-ordenes-cliente .btn-close { filter: invert(1); }
     letter-spacing: normal;
 }
 html.dark .seguimiento-ordenes-cliente #panel_detalle > div > .card,
-html.dark .seguimiento-ordenes-cliente :is(#panel_lista_registros, #panel_calendario_entregas),
 html.dark .seguimiento-ordenes-cliente #panel_kpis .kpi-card {
     border-color: #60768c !important;
     box-shadow: 0 2px 6px rgba(0, 0, 0, .25), 0 8px 22px rgba(0, 0, 0, .30) !important;
@@ -302,7 +300,7 @@ html.dark .seguimiento-ordenes-cliente .historial-seguimientos {
 
 /* Resumen ejecutivo: cuatro cifras de decisión, con superficies suaves y sin cabeceras de tabla. */
 #panel_kpis .executive-eyebrow { color: var(--oc-muted); font-size: var(--font-small); font-weight: var(--font-weight-medium); letter-spacing: .06em; text-transform: uppercase; }
-#panel_kpis .executive-heading { color: var(--oc-text); font-family: var(--font-family-report); font-size: 18px; font-weight: var(--font-weight-semibold); }
+#panel_kpis .executive-heading { color: var(--oc-text); font-family: var(--font-family-report); font-size: 14px; font-weight: var(--font-weight-semibold); }
 #panel_kpis .executive-scope { padding: .375rem .75rem; border: 1px solid var(--oc-border); border-radius: 20px; color: var(--oc-muted); font-size: var(--font-small); background: var(--oc-surface); }
 #panel_kpis .executive-kpi {
     position: relative;
@@ -324,7 +322,7 @@ html.dark .seguimiento-ordenes-cliente .historial-seguimientos {
 #panel_kpis .executive-kpi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
 #panel_kpis .executive-kpi-top h4 { margin: 0; font-family: var(--font-family-report); color: var(--oc-text); font-size: var(--font-body); font-weight: var(--font-weight-semibold); line-height: var(--line-height-heading); }
 #panel_kpis .executive-kpi-top > i { display: flex; justify-content: center; align-items: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 8px; background: var(--oc-surface); color: var(--exec-tone); font-size: 16px; }
-#panel_kpis .executive-kpi-value { color: var(--exec-tone); font-size: 36px; font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); margin: .625rem 0 .5rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#panel_kpis .executive-kpi-value { color: var(--exec-tone); font-size: 18px; font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); margin: .625rem 0 .5rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 #panel_kpis .executive-kpi-caption { margin-top: auto; color: var(--oc-muted); font-size: var(--font-small); line-height: var(--line-height-normal); }
 #panel_kpis .executive-footnote { color: var(--oc-muted); font-size: var(--font-small); line-height: var(--line-height-normal); }
 html.dark #panel_kpis .executive-kpi-open { --exec-tone: #9ad7f4; --exec-surface: #203448; }
@@ -339,35 +337,14 @@ html.dark #panel_kpis .executive-kpi-supplier { --exec-tone: #d4c3ef; --exec-sur
 .seguimiento-ordenes-cliente .executive-filter-notice { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: .625rem .875rem; background: var(--oc-soft); border: 1px solid var(--oc-border); border-radius: 6px; color: var(--oc-accent); font-size: var(--font-small); }
 
 /* Consulta por periodo: identidad y controles en una franja compacta, sin sustituir fechas completas. */
-.seguimiento-ordenes-cliente #panel_filtros.oc-filter-shell {
-    padding: 1.125rem;
-    background: var(--oc-surface);
-    border-color: var(--oc-border) !important;
-    border-radius: 8px;
-    box-shadow: 0 3px 12px rgba(15, 40, 70, .08);
-}
-#panel_filtros .oc-filter-main { display: grid; grid-template-columns: minmax(250px, 1.4fr) minmax(175px, 1fr) minmax(145px, .8fr) minmax(145px, .8fr) 135px; gap: 1rem; align-items: end; }
-#panel_filtros .oc-filter-brand { display: flex; align-items: center; gap: .875rem; align-self: center; min-width: 0; }
-#panel_filtros .oc-filter-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 10px; background: #eaf4fc; color: var(--oc-accent); font-size: 22px; }
-#panel_filtros .oc-filter-brand h3 { margin: 0 0 .375rem; color: var(--oc-text); font-family: var(--font-family-report); font-size: var(--font-report-title); font-weight: var(--font-weight-bold); line-height: var(--line-height-heading); }
-#panel_filtros .oc-filter-brand p { margin: 0; color: var(--oc-muted); font-size: var(--font-small); line-height: var(--line-height-normal); }
-#panel_filtros .form-group { min-width: 0; }
-#panel_filtros .form-label { display: block; margin-bottom: .375rem; }
-#panel_filtros .form-control { height: 38px; min-height: 38px; background: var(--oc-soft); border-color: var(--oc-border); border-radius: 5px; }
-#panel_filtros .oc-filter-action .btn { min-height: 38px; border-radius: 6px; font-weight: var(--font-weight-semibold); }
-#panel_filtros .oc-filter-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--oc-border); color: var(--oc-muted); font-size: var(--font-small); line-height: var(--line-height-normal); }
-html.dark #panel_filtros .oc-filter-icon { background: #243e50; }
-@media (max-width: 1399px) {
-    #panel_filtros .oc-filter-main { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) 135px; }
-    #panel_filtros .oc-filter-brand { grid-column: 1 / -1; }
-}
+.seguimiento-ordenes-cliente .lfm-marco { min-width: 0; }
+.seguimiento-ordenes-cliente .oc-filter-main > .form-group { flex: 1 1 150px; }
+.seguimiento-ordenes-cliente .oc-filter-main > .oc-filter-order { flex: 3 1 310px; }
 @media (max-width: 767px) {
-    #panel_filtros .oc-filter-main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    #panel_filtros .oc-filter-order, #panel_filtros .oc-filter-action { grid-column: 1 / -1; }
-    .seguimiento-ordenes-cliente #panel_filtros.oc-filter-shell { padding: .875rem; }
+    .seguimiento-ordenes-cliente .oc-filter-action { flex: 1 1 100%; }
     #panel_filtros .oc-filter-footer { flex-direction: column; align-items: flex-start; }
 }
-@media (max-width: 420px) { #panel_filtros .oc-filter-main { grid-template-columns: minmax(0, 1fr); } }
+#panel_filtros .oc-filter-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--oc-border); color: var(--oc-muted); font-size: var(--font-small); line-height: var(--line-height-normal); }
 
 /* Detalle de entrega: la especificidad local prevalece sobre utilidades del tema.
  * Se conserva la fuente de los iconos y todos los identificadores que llena JS. */
@@ -643,3 +620,44 @@ html.dark .seguimiento-ordenes-cliente :is(.oc-tone-entregado, .btn-filter-cal[d
 .seguimiento-ordenes-cliente .fc .fc-list-event-title { display: block; width: auto; padding: .5rem !important; }
 .seguimiento-ordenes-cliente .fc .fc-list-day-cushion { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem; }
 .seguimiento-ordenes-cliente .fc .fc-list-event td { border: 0; }
+
+.modal.seguimiento-ordenes-cliente {
+    --font-family-base: "MS Reference Sans Serif", Arial, sans-serif;
+    --font-family-report: var(--font-family-base);
+    --font-body: 12px;
+    --font-small: 12px;
+    --font-table-body: 12px;
+    --font-table-header: 12px;
+    --font-highlight: 14px;
+}
+@layer lfm-dt-controls {
+    .seguimiento-ordenes-cliente #panel_detalle :is(span, p, small, a, td, th, .timeline-badge):not(.form-label) { font-size: 12px !important; }
+    .seguimiento-ordenes-cliente #panel_detalle :is(small.text-uppercase, .fs-11) { font-size: 11px !important; }
+    .seguimiento-ordenes-cliente :is(h1,h2,h3,h4,h5,h6,.card-title,.executive-heading) {
+        font-size: 14px !important; letter-spacing: normal !important; line-height: 1.4 !important;
+    }
+    .seguimiento-ordenes-cliente .executive-kpi-top h4 { font-size: 12px !important; }
+}
+
+/* Acción secundaria compacta del listado de pedidos. */
+.seguimiento-ordenes-cliente #tableOrdenes .oc-ver-detalle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 3px 8px !important;
+    font-weight: 400;
+    line-height: 20px;
+    gap: 2px;
+    color: var(--oc-accent);
+    background: transparent;
+    border: 1px solid var(--oc-border);
+    box-shadow: none;
+}
+.seguimiento-ordenes-cliente #tableOrdenes .oc-ver-detalle:is(:hover, :focus-visible) {
+    background: var(--oc-soft);
+    border-color: currentColor;
+}
+.seguimiento-ordenes-cliente #tableOrdenes .oc-ver-detalle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}

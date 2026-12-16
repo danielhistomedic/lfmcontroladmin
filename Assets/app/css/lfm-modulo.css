@@ -1,0 +1,128 @@
+/* Marco optativo. El tema del portal gestiona la posición de la barra fija. */
+.content-body.lfm-modulo {
+    --font-family-base: "MS Reference Sans Serif", Arial, sans-serif;
+    --font-family-report: var(--font-family-base);
+    --lfm-fondo: #f0f4f8;
+    --lfm-panel: #fff;
+    --lfm-texto: #162a42;
+    --lfm-secundario: #50667b;
+    --lfm-borde: #dce5ee;
+    --lfm-activo: #006b85;
+    min-height: calc(100vh - 110px);
+    padding: 0 0 38px;
+    background: var(--lfm-fondo);
+    color: var(--lfm-texto);
+}
+html.dark .lfm-modulo {
+    --lfm-fondo: #1c222b;
+    --lfm-panel: #202b3a;
+    --lfm-texto: #edf3fb;
+    --lfm-secundario: #c6d1e0;
+    --lfm-borde: #66758b;
+    --lfm-activo: #9aceff;
+}
+.content-body.lfm-modulo > .page-header.lfm-marca {
+    height: 58px;
+    margin: 0 0 24px;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: #132941;
+}
+.lfm-modulo .lfm-marco { max-width: 1360px; margin-inline: auto; padding-inline: clamp(12px, 4vw, 38px); }
+.lfm-modulo .lfm-marca-interior { display: flex; align-items: center; gap: 14px; height: 100%; }
+.lfm-modulo .lfm-marca-enlace { color: white; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.lfm-modulo .lfm-marca-enlace:hover { text-decoration: underline; }
+.lfm-modulo .lfm-marca-enlace:focus-visible { outline: 2px solid #9aceff; outline-offset: 3px; }
+.lfm-modulo .lfm-ruta { color: #c8dbea; border-left: 1px solid #64798b; padding-left: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.lfm-modulo .lfm-contenido { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.lfm-modulo :is(.lfm-introduccion, .lfm-filtros) { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.lfm-modulo .lfm-introduccion { justify-content: space-between; }
+.lfm-modulo :is(.lfm-introduccion h1, .lfm-panel > h2, .lfm-panel > h3) {
+    color: inherit; font-weight: 700; letter-spacing: normal; line-height: 1.4; margin: 0 0 6px;
+}
+.lfm-modulo .lfm-panel {
+    min-width: 0; padding: 15px; background: var(--lfm-panel); color: var(--lfm-texto);
+    border: 1px solid var(--lfm-borde); border-radius: 10px; box-shadow: 0 2px 8px rgb(22 42 66 / 11%);
+}
+.lfm-modulo .lfm-secundario { color: var(--lfm-secundario); }
+.lfm-modulo .lfm-filtros > * { min-width: 0; max-width: 100%; }
+.lfm-modulo .lfm-kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); }
+.lfm-modulo .lfm-tabs .nav-link { color: var(--lfm-secundario); background: transparent; border: 0; border-bottom: 3px solid transparent; }
+.lfm-modulo .lfm-tabs .nav-link:is(.active,:hover) { color: var(--lfm-activo); border-bottom-color: currentColor; }
+@media (min-width: 768px) {
+    html.fixed .content-body.lfm-modulo { padding-top: 32px; }
+}
+@media (max-width: 767px) {
+    .content-body.lfm-modulo > .page-header.lfm-marca { height: auto; min-height: 58px; }
+    .lfm-modulo .lfm-marca-interior { min-height: 58px; padding-block: 8px; }
+    .lfm-modulo .lfm-filtros > div { flex: 1 1 145px; }
+}
+.lfm-modulo .lfm-introduccion h1 { font-size: var(--font-report-title, 20px); }
+.lfm-modulo .lfm-panel > :is(h2, h3) { font-size: var(--font-section-title, 16px); }
+
+/* Escala compacta de la plantilla, también en los clones de FixedHeader. */
+.content-body.lfm-modulo, table.lfm-tabla-modulo {
+    --font-family-base: "MS Reference Sans Serif", Arial, sans-serif;
+    --font-family-report: var(--font-family-base);
+    --font-body: 12px;
+    --font-small: 12px;
+    --font-highlight: 14px;
+    --font-section-title: 14px;
+    --font-report-title: 14px;
+    --font-table-header: 12px;
+    --font-table-body: 12px;
+    --lfm-control-font-size: 12px;
+    --lfm-label-font-size: 11px;
+    --lfm-label-font-weight: 500;
+    font-size: var(--font-body);
+}
+@layer lfm-dt-controls {
+    .lfm-modulo :is(.btn, .nav-link, .page-link, .badge, .lfm-ruta, .dataTables_info, .lfm-dt-toolbar label),
+    table.lfm-tabla-modulo .lfm-dt-filters :is(input,select) { font-size: 12px !important; }
+    .lfm-modulo .lfm-dt-toolbar :is(select, .dt-buttons > .btn, .page-link) {
+        min-height: 38px !important; border-radius: 6px !important;
+    }
+    table.lfm-tabla-modulo thead tr:first-child > :is(th,td) {
+        background: #eef4fa !important; color: #324b65 !important; font-weight: 600 !important;
+        box-shadow: none !important;
+    }
+    table.lfm-tabla-modulo :is(th,td) { border-inline-width: 0 !important; }
+    table.lfm-tabla-modulo tbody td { padding: 8px 7px !important; }
+    html:not(.dark) table.lfm-tabla-modulo tbody tr:not(.selected,.selected-row) > td {
+        --bs-table-striped-bg: transparent; --bs-table-hover-bg: #f5f8fc;
+    }
+    html.dark table.lfm-tabla-modulo thead tr:first-child > :is(th,td) { background: #263c55 !important; color: #edf3fb !important; }
+    html.dark table.lfm-tabla-modulo .lfm-dt-filters > th { background: #202b3a !important; }
+    html.dark table.lfm-tabla-modulo .lfm-dt-filters input { background: #263242 !important; color: #edf3fb !important; border-color: #66758b !important; }
+    html.dark table.lfm-tabla-modulo .lfm-dt-filters input::placeholder { color: #bdcada !important; }
+    .lfm-modulo .lfm-dt-pagination .page-item.active > .page-link {
+        color: #155a9b !important; background: #eaf3fc !important; border-color: #3579b6 !important;
+    }
+    html.dark .lfm-modulo .lfm-dt-pagination .page-item.active > .page-link {
+        color: white !important; background: #1764a5 !important; border-color: #9aceff !important;
+    }
+}
+.lfm-modulo .lfm-dt-wrapper .lfm-dt-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.lfm-modulo .lfm-dt-toolbar .lfm-dt-pagination { margin: 0; min-width: 0; max-width: 100%; overflow: visible; }
+.lfm-modulo .lfm-dt-toolbar .dataTables_paginate { padding: 0; min-width: 0; }
+.lfm-modulo .lfm-dt-toolbar .pagination { flex-wrap: wrap; gap: 4px; margin: 0 !important; }
+.lfm-modulo .lfm-dt-toolbar .page-link { display: flex; align-items: center; margin: 0; }
+.lfm-modulo .lfm-dt-toolbar .page-link:focus-visible { outline: 2px solid #3579b6; outline-offset: 1px; }
+
+@layer lfm-dt-controls {
+    table.lfm-tabla-modulo tbody tr > td {
+        box-shadow: none !important;
+        background-color: var(--lfm-row, #fff) !important;
+    }
+    table.lfm-tabla-modulo tbody tr:hover { --lfm-row: #f5f8fc; }
+    table.lfm-tabla-modulo tbody tr:is(.selected, .selected-row) { --lfm-row: #eaf3fc; color: #162a42 !important; }
+    html.dark table.lfm-tabla-modulo tbody tr { --lfm-row: #202b3a; }
+    html.dark table.lfm-tabla-modulo tbody tr:nth-child(even) { --lfm-row: #293646; }
+    html.dark table.lfm-tabla-modulo tbody tr:hover { --lfm-row: #32465c; }
+    html.dark table.lfm-tabla-modulo tbody tr:is(.selected, .selected-row) { --lfm-row: #1e527e; }
+    html.dark table.lfm-tabla-modulo tbody tr:is(.selected, .selected-row):hover { --lfm-row: #28618e; }
+    html:not(.dark) table.lfm-tabla-modulo tbody tr.selected > td { color: #162a42 !important; }
+    .lfm-modulo .lfm-dt-toolbar .page-item.disabled .page-link { color: #546a80 !important; background: #f5f8fc !important; }
+    html.dark .lfm-modulo .lfm-dt-toolbar .page-item.disabled .page-link { color: #bdcada !important; background: #202730 !important; }
+}

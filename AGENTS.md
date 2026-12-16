@@ -16,20 +16,28 @@ Compatibilidad objetivo: PHP 8.2, MySQL y HTML/CSS/JavaScript. Verificar la vers
 - Errores y respuestas: revisar `Helpers/LogErrors.php`, helpers y consumidores JavaScript antes de cambiar contratos.
 
 ## Tipografía estándar
-La fuente estándar obligatoria es `Arial, Helvetica, sans-serif` para todos los módulos actuales y nuevos, incluido Login, formularios, tablas, menús, modales, reportes, gráficas, correos, comprobantes y manuales. Aplicar la [regla tipográfica central](.agents/rules/controlesforms.md#tipografia-estandar) al crear o modificar presentación.
+En todos los módulos actuales y nuevos que usen la nueva plantilla, la fuente estándar es `"MS Reference Sans Serif", Arial, sans-serif`. La raíz `.lfm-modulo` la define en `Assets/app/css/lfm-modulo.css`. Fuera de esa plantilla, salvo el menú lateral compartido, se conserva `Arial, Helvetica, sans-serif`. Aplicar la [regla tipográfica central](.agents/rules/controlesforms.md#tipografia-estandar) al crear o modificar presentación.
 Reutilizar `Template/font_family.php`, `Assets/app/css/font-family.css` y sus variables; conservar las escalas de títulos y las fuentes de iconos; los campos aplican las medidas del estándar descrito más adelante. Las etiquetas aplican el estándar de labels descrito a continuación. No introducir otra familia de texto ni fuentes remotas salvo instrucción explícita del usuario.
 
+## Menú lateral compartido
+Aplicar el [estándar del menú lateral](.agents/rules/controlesforms.md#menu-lateral) en todos los módulos actuales y nuevos, con o sin la nueva plantilla. Usar MS Reference Sans Serif a 14 px para Panel de Administración, 12 px para menús y submenús y 11 px para la versión.
+
+## Escala de la nueva plantilla
+En todos los módulos actuales y nuevos con `.lfm-modulo`, usar MS Reference Sans Serif con Arial y sans-serif como alternativas. Aplicar 11 px y peso 500 a etiquetas de formulario, 12 px a contenido, campos, botones, pestañas, textos de tarjetas, tablas y paginación, y 14 px a títulos y cifras de indicadores. Esta escala prevalece sobre las medidas generales de texto. Conservar iconos, dimensiones funcionales y estados.
+
 ## Labels estándar — módulos actuales y nuevos
-Todos los módulos existentes y nuevos, incluido Login, deben aplicar el [estándar común de labels](.agents/rules/controlesforms.md#labels-estandar): `Arial, Helvetica, sans-serif`, tamaño `13px`, peso `600`, interlineado `1.5` y color `#008DAF` en claro o `#58C6DE` en oscuro.
+Todos los módulos existentes y nuevos, incluido Login, deben aplicar el [estándar común de labels](.agents/rules/controlesforms.md#labels-estandar): familia de la vista, tamaño `13px`, peso `600`, interlineado `1.5` y color `#008DAF` en claro o `#58C6DE` en oscuro.
 Reutilizar `Assets/app/css/form-labels.css`, cargado por `Template/font_family.php`, para formularios, filtros, tablas, modales y controles dinámicos, también cuando el label no tenga clases. Preservar asociaciones `for/id`, validaciones, estados, funcionamiento de checkboxes/radios e iconos. Mantener las excepciones semánticas de botones y avisos de error indicadas en la regla; no crear variantes por módulo salvo instrucción explícita del usuario.
 
 ## Campos estándar — módulos actuales y nuevos
 Todos los módulos actuales y nuevos, incluido Login, deben aplicar el [estándar común de input, textarea y select](.agents/rules/controlesforms.md#campos-estandar), también en filtros, modales y controles dinámicos. El fondo normal es blanco `#FFFFFF` en ambos temas, con texto oscuro legible, borde neutro y sin sombra. Solo al recibir el foco se aplica borde azul claro `#80BDFF` con sombra azul suave; al perderlo se recupera el borde neutro y se elimina la sombra. Select2 usa el mismo acabado al enfocar o abrir la selección. Mantener los colores semánticos de validación y los estados readonly/disabled.
-Los campos de una línea conservan altura `38px`, Arial/Helvetica/sans-serif de `14px`, peso `400`, interlineado `20px`, padding `8px 12px`, borde de `1px` y radio de `5px`. Los textarea y selects múltiples/de lista conservan su contenido multilínea y altura mínima `96px`.
+Los campos de una línea conservan altura `38px`, fuente de la vista de `14px`, peso `400`, interlineado `20px`, padding `8px 12px`, borde de `1px` y radio de `5px`. Los textarea y selects múltiples/de lista conservan su contenido multilínea y altura mínima `96px`.
 Reutilizar `Assets/app/css/form-controls.css`, sus variables `--lfm-control-*` y la carga de `Template/font_family.php`. Mantener Select2, foco, validación, claro/oscuro, readonly/disabled, campos ocultos y controles nativos especiales conforme a la regla. No crear variantes por módulo ni modificar valores, restricciones, máscaras, eventos o contratos por homologar presentación, salvo instrucción explícita del usuario.
 
 ## DataTables — diseño aprobado
-Las listas actuales y nuevas aplican la [regla del diseño aprobado de Órdenes de Compra Clientes](.agents/rules/datatables.md): un solo contenedor; cantidad, Excel/Columnas y búsqueda en ese orden; filtros compactos; conteo y paginación en líneas separadas. Reutilizar `LfmTables.create()` y `datatable-layout.css/js`, adaptando IDs, columnas y permisos. Las medidas de controles de tabla son excepciones acotadas al wrapper y a sus clones de cabecera flotante; no alteran formularios ni Login. Mantener filtros de 34 px cuadrados también en FixedHeader y búsqueda de 175 px en móvil, modales y pestañas. Aplicar las correcciones de contraste claro/oscuro, paginación activa con número blanco legible en todos sus estados y localización de la regla central; validar con las hojas y vistas reales sin modificar lógica, contratos ni permisos.
+En las DataTables de la nueva plantilla, aplicar el [estándar compacto de Ver Detalle](.agents/rules/datatables.md#ver-detalle) a las acciones de fila de módulos actuales y nuevos. Su altura mínima es de 28 px y el texto usa 12 px con peso 400. Esta excepción prevalece sobre las medidas generales de botones.
+
+En la nueva plantilla, seguir [DataTables de Proyecto de Venta](.agents/rules/datatables.md#tablas-modulares). La barra superior adaptable reúne cantidad, acciones autorizadas, búsqueda y paginación. Mostrar el conteo y la selección debajo de la tabla. Fuera de la plantilla se conserva la referencia de Órdenes de Compra Clientes. Reutilizar LfmTables.create(), los estilos compartidos y los contratos de cada módulo.
 
 ## Reglas
 Leer las reglas relacionadas con el cambio:
@@ -73,3 +81,6 @@ Los perfiles son instrucciones; no crean subagentes ni autorizan delegación aut
 No conectarse a producción, incluso para SELECT o pruebas de conectividad, sin autorización explícita para la tarea. La carpeta XAMPP y las credenciales disponibles no acreditan un entorno de pruebas.
 No copiar credenciales, tokens, datos personales, cotizaciones ni documentos comerciales completos a instrucciones o registros. Usar datos sintéticos o anonimizados en pruebas; verificar autorización antes de enviar documentos a servicios externos.
 Estas instrucciones orientan el trabajo futuro; no certifican que la aplicación ya cumpla todas las reglas.
+
+## Plantilla general de módulos LFM
+Para módulos nuevos y actualizaciones de presentación, consultar la guía docs/plantilla-modulo/README.md y vista.php.example en la raíz real de lfm_admin. Aplicar la sección de plantilla general de .agents/rules/controlesforms.md. Conservar el alcance solicitado y los contratos del módulo.

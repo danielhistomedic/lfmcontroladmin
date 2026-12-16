@@ -1,0 +1,31 @@
+<?php
+/** Copiar a Views/<Modulo>/<vista>.php con el contexto habitual del controlador LFM. */
+require_once 'Template/header_01.php';
+$escLfm = static fn($valor): string => htmlspecialchars((string) $valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+?>
+<link rel="stylesheet" href="<?= $escLfm(assets()) ?>/app/css/lfm-modulo.css?v=<?= filemtime(__DIR__ . '/../../Assets/app/css/lfm-modulo.css') ?>">
+<?php require_once 'Template/header_02.php'; ?>
+<section role="main" class="content-body lfm-modulo">
+    <header class="page-header lfm-marca">
+        <div class="lfm-marco lfm-marca-interior">
+            <a class="lfm-marca-enlace" href="<?= $escLfm(base_url()) ?>/inicio" aria-label="LFM Control, ir a Inicio">LFM Control</a>
+            <span class="lfm-ruta"><?= $escLfm($data['page_breadcrumb'] ?? $data['page_title']) ?></span>
+        </div>
+    </header>
+    <div class="lfm-contenido lfm-marco">
+        <header class="lfm-introduccion">
+            <h1><?= $escLfm($data['page_title']) ?></h1>
+        </header>
+        <!-- Para informes, insertar aquí el formulario de periodo de la guía. -->
+        <div class="lfm-contenido" id="resultadosModulo">
+            <section class="lfm-panel" aria-labelledby="tituloRegistros">
+                <h2 id="tituloRegistros">Registros</h2>
+                <p class="lfm-secundario mb-0">Sin registros para mostrar.</p>
+            </section>
+        </div>
+        <!-- Las gráficas con filtros propios quedan fuera del bloque de resultados. -->
+    </div>
+</section>
+<?php require_once 'Template/footer_01.php'; ?>
+<div id="loadModalPermisos"></div>
+<?php require_once 'Template/footer_02.php'; ?>

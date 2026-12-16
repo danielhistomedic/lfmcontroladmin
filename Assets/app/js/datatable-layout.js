@@ -172,9 +172,13 @@
         buttons(table, options, actions);
         // Este alias mantiene la ocultación de Excel en las listas especiales.
         const specialized = String(options.dom || '').includes('declinados-buttons');
+        // El marcador viaja con las cabeceras clonadas fuera del módulo.
+        const modular = !!table.closest('.lfm-modulo');
+        table.classList.toggle('lfm-tabla-modulo', modular);
         options.dom = '<"lfm-dt-toolbar"<"lfm-dt-length' + (specialized ? ' declinados-length' : '') + '"l>'
             + '<"lfm-dt-buttons' + (specialized ? ' declinados-buttons' : '') + '"' + (options.buttons !== false ? 'B' : '') + '>'
-            + '<"lfm-dt-search' + (specialized ? ' declinados-search' : '') + '"f>>rt<"lfm-dt-info"i><"lfm-dt-pagination"p>';
+            + '<"lfm-dt-search' + (specialized ? ' declinados-search' : '') + '"f>'
+            + (modular ? '<"lfm-dt-pagination"p>>rt<"lfm-dt-info"i>' : '>rt<"lfm-dt-info"i><"lfm-dt-pagination"p>');
         filters(table, options, actions);
         element.off('init.dt.lfmLayout').on('init.dt.lfmLayout', function () { decorate(table); });
         const api = element.DataTable(options);

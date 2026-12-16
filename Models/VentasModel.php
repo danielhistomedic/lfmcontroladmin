@@ -1619,6 +1619,43 @@ class VentasModel extends Mysql
     }
 
     /**
+     * Búsqueda única compartida por listado y calendario de OCC, con aliases pc, v y c.
+     * EXISTS evita duplicar órdenes al coincidir varias facturas. Una factura con OCC
+     * explícita no se atribuye a las otras OCC del proyecto; sin OCC usa venta_id.
+     * @param string $busqueda Texto parcial de proyecto, cliente, vendedor, OCC o factura.
+     * @param array $valores Recibe parámetros distintos para preparaciones PDO nativas.
+     * @return string Condición AND agrupada; no modifica finalización, permisos ni fechas.
+     */
+    private function sqlBusquedaOrdenesCliente(string $busqueda, array &$valores): string
+    {
+        $busqueda = trim($busqueda);
+        if ($busqueda === '') return '';
+        foreach (['occ_num', 'occ_id', 'proyecto', 'titulo', 'comercial', 'razon', 'vendedor', 'factura', 'serie_factura'] as $campo) {
+            $valores['busq_occ_' . $campo] = '%' . $busqueda . '%';
+        }
+        return " AND (pc.num_orden_compra LIKE :busq_occ_occ_num
+                  OR pc.id LIKE :busq_occ_occ_id
+                  OR v.proyecto_id LIKE :busq_occ_proyecto
+                  OR v.titulo LIKE :busq_occ_titulo
+                  OR c.nombre_comercial LIKE :busq_occ_comercial
+                  OR c.razon_social LIKE :busq_occ_razon
+                  OR EXISTS (SELECT 1 FROM cat_medico vendedor_busq
+                             WHERE vendedor_busq.ccvemedico = v.ccveusuario_vendedor
+                               AND CONCAT_WS(' ', vendedor_busq.cnombre, vendedor_busq.cpriapellido, vendedor_busq.csegapellido) LIKE :busq_occ_vendedor)
+                  OR EXISTS (SELECT 1 FROM tb_facturas factura_busq
+                             WHERE (factura_busq.pedido_cliente_id = pc.id
+                                    OR (COALESCE(factura_busq.pedido_cliente_id, 0) = 0 AND factura_busq.venta_id = pc.venta_id))
+                               AND TRIM(COALESCE(factura_busq.folio, '')) <> ''
+                               AND TRIM(COALESCE(factura_busq.uuid, '')) <> ''
+                               AND factura_busq.fch_timbrado IS NOT NULL AND factura_busq.fch_timbrado > '0000-00-00 00:00:00'
+                               AND (factura_busq.fch_cancelacion IS NULL OR factura_busq.fch_cancelacion = '0000-00-00')
+                               AND COALESCE(factura_busq.cancelada_contabilidad, 0) = 0
+                               AND LOWER(TRIM(COALESCE(factura_busq.sat_Estado, ''))) NOT IN ('cancelado', 'cancelada')
+                               AND (factura_busq.folio LIKE :busq_occ_factura
+                                    OR CONCAT_WS('-', NULLIF(TRIM(factura_busq.serie), ''), TRIM(factura_busq.folio)) LIKE :busq_occ_serie_factura))) ";
+    }
+
+    /**
      * Obtiene la lista completa de órdenes de clientes con su seguimiento para la vista de seguimiento.
      * Une tb_pedidos_cliente con tb_ventas y tb_ventas_seguimiento.
      * Añade ordenes_proveedor como lista de folio_ocp, fecha_ocp,
@@ -1627,7 +1664,8 @@ class VentasModel extends Mysql
      * Expone entregado del pedido de cliente para el Estatus OCC, separado del estatus del proyecto.
      * Añade cumplimiento_entregas sólo para OCC 0/3; null indica que no aplica.
      * comparativo_entregas contiene cruces por OCC, venta_detalle_id y codigo_partida.
-     * Un número de orden tiene prioridad sobre el periodo, manteniendo finalización y alcance.
+     * La búsqueda unificada (proyecto/cliente/vendedor/OCC/factura) tiene prioridad
+     * sobre el período, manteniendo finalización y alcance por vendedor.
      *
      * @return array $arrResponse
      */
@@ -1705,11 +1743,7 @@ class VentasModel extends Mysql
                 $arr_values['ccveusuario_vendedor'] = $ccveusuario_vendedor;
             }
 
-            if (trim($filtro_num_orden) !== '') {
-                $sql .= " AND (pc.num_orden_compra LIKE :num_orden_compra OR pc.id LIKE :num_orden_compra_id) ";
-                $arr_values['num_orden_compra']    = '%' . trim($filtro_num_orden) . '%';
-                $arr_values['num_orden_compra_id'] = '%' . trim($filtro_num_orden) . '%';
-            }
+            $sql .= $this->sqlBusquedaOrdenesCliente($filtro_num_orden, $arr_values);
 
             if (trim($filtro_num_orden) === '' && !empty($fecha_ini) && !empty($fecha_fin)) {
                 $sql .= " AND DATE(pc.fecha_pedido) BETWEEN :fecha_ini AND :fecha_fin ";
@@ -2021,7 +2055,7 @@ class VentasModel extends Mysql
 
     /**
      * Obtiene los eventos de entregas estimadas a clientes para el calendario
-     * Si se indica número de orden, omite el periodo y usa la misma búsqueda que la lista.
+     * Si hay búsqueda unificada, omite el período y usa el mismo criterio que la lista.
      * 
      * @param string $fecha_ini
      * @param string $fecha_fin
@@ -2071,11 +2105,7 @@ class VentasModel extends Mysql
                 $arr_values['fecha_fin'] = $fecha_fin;
             }
 
-            if (trim($filtro_num_orden) !== '') {
-                $sql .= " AND (pc.num_orden_compra LIKE :num_orden_compra OR pc.id LIKE :num_orden_compra_id) ";
-                $arr_values['num_orden_compra'] = '%' . trim($filtro_num_orden) . '%';
-                $arr_values['num_orden_compra_id'] = '%' . trim($filtro_num_orden) . '%';
-            }
+            $sql .= $this->sqlBusquedaOrdenesCliente($filtro_num_orden, $arr_values);
             $sql .= " ORDER BY pcd.fecha_estimada_entrega ASC, pcd.id ASC ";
 
             $arrResponse = $this->select($sql, $arr_values);

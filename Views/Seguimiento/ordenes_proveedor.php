@@ -3,7 +3,7 @@
 <?php require_once("Template/header_01.php"); ?>
 
 <!-- Theme Custom CSS -->
-<link rel="stylesheet" type="text/css" href="<?= assets() ?>/app/css/chart.css?v=<?= version(); ?>">
+<link rel="stylesheet" href="<?= assets(); ?>/app/css/lfm-modulo.css?v=<?= filemtime(__DIR__ . '/../../Assets/app/css/lfm-modulo.css'); ?>">
 <link rel="stylesheet" href="<?= assets() ?>/app/css/seguimiento_ordenes_cliente.css?v=<?= version(); ?>.<?= filemtime(__DIR__ . '/../../Assets/app/css/seguimiento_ordenes_cliente.css'); ?>">
 <link rel="stylesheet" href="<?= assets() ?>/app/css/seguimiento_ordenes_proveedor.css?v=<?= version(); ?>.<?= filemtime(__DIR__ . '/../../Assets/app/css/seguimiento_ordenes_proveedor.css'); ?>">
 
@@ -11,30 +11,20 @@
 <?php require_once("Template/header_02.php"); ?>
 
 <!-- CONTENIDO DE VISTA -->
-<section role="main" class="content-body fondo-general seguimiento-ordenes-cliente seguimiento-ordenes-proveedor">
+<section role="main" class="content-body lfm-modulo seguimiento-ordenes-cliente seguimiento-ordenes-proveedor">
 
-    <header class="page-header">
-        <h2><?= $data['page_form_title']; ?></h2>
-
-        <div class="right-wrapper text-end">
-            <ol class="breadcrumbs">
-                <li>
-                    <a href="<?= base_url() ?>/inicio">
-                        <i class="bx bx-home-alt"></i>
-                    </a>
-                </li>
-                <li><span>Seguimiento</span></li>
-                <li><span>Órdenes de Compra Proveedores</span></li>
-            </ol>
-            <div class="sidebar-right-toggle" style="cursor: default;"> </div>
+    <header class="page-header lfm-marca">
+        <div class="lfm-marco lfm-marca-interior">
+            <a class="lfm-marca-enlace" href="<?= htmlspecialchars(base_url(), ENT_QUOTES, 'UTF-8') ?>/inicio" aria-label="LFM Control, ir a Inicio">LFM Control</a>
+            <span class="lfm-ruta"><?= htmlspecialchars($data['page_breadcrumb'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span>
         </div>
     </header>
 
-    <!-- start: page -->
-    <div class="row">
-
-        <div class="col-12 loading-panel-showing">
-
+    <div class="lfm-marco">
+        <div class="lfm-contenido loading-panel-showing">
+            <header class="lfm-introduccion">
+                <h1><?= $data['page_form_title']; ?></h1>
+            </header>
             <div class="loading-panel">
                 <div class="bounce-loader">
                     <div class="bounce1"></div>
@@ -44,15 +34,9 @@
             </div>
 
             <!-- Panel de consulta con los mismos controles y jerarquía visual de Órdenes Cliente. -->
-            <div class="mb-4 report-filters oc-filter-shell" id="panel_filtros" role="region" aria-labelledby="filtro_ordenes_titulo">
-                <div class="oc-filter-main">
-                    <div class="oc-filter-brand">
-                        <span class="oc-filter-icon" aria-hidden="true"><i class="fa-regular fa-truck-ramp-box"></i></span>
-                        <div>
-                            <h3 id="filtro_ordenes_titulo">Órdenes de compra</h3>
-                            <p>Proveedores · Seguimiento de entregas</p>
-                        </div>
-                    </div>
+            <div class="lfm-panel" id="panel_filtros" role="region" aria-labelledby="filtro_ordenes_titulo">
+                <h2 id="filtro_ordenes_titulo">Filtros</h2>
+                <div class="lfm-filtros oc-filter-main">
                     <div class="form-group pt-0 mb-0 oc-filter-order">
                         <label class="form-label" for="filtro_num_orden"><i class="fa-regular fa-magnifying-glass me-1" aria-hidden="true"></i>Orden, proveedor o vendedor</label>
                         <input type="text" class="form-control" autocomplete="off" name="filtro_num_orden" id="filtro_num_orden" placeholder="Buscar orden de cliente/proveedor, proveedor o vendedor...">
@@ -77,7 +61,7 @@
 
 
             <!-- Resumen de las órdenes consultadas; las cifras conservan su cálculo actual. -->
-            <section class="row g-3 mb-4" id="panel_kpis" aria-labelledby="resumen_proveedor_titulo">
+            <section class="row g-3" id="panel_kpis" aria-labelledby="resumen_proveedor_titulo">
                 <div class="col-12 d-flex flex-wrap justify-content-between align-items-end gap-2">
                     <div>
                         <p class="executive-eyebrow mb-1">Control de entregas</p>
@@ -118,12 +102,10 @@
 
 
             <!-- ========== LISTA DE ÓRDENES PROVEEDOR ========== -->
-            <div class="chart-container border mb-4" id="panel_lista_registros">
+            <div class="lfm-panel" id="panel_lista_registros">
 
                 <!-- Subtítulo -->
-                <div class="chart-title">
-                    <i class="fa-regular fa-bars-staggered text-primary me-2"></i> Lista de Órdenes de Compra a Proveedores
-                </div>
+                <h2><i class="fa-regular fa-bars-staggered text-primary me-2"></i> Lista de Órdenes de Compra a Proveedores</h2>
 
                 <!-- Tabla de Órdenes -->
                 <div class="table-responsive export-table">
@@ -158,14 +140,14 @@
             <!-- ========== FIN LISTA ========== -->
 
             <!-- ========== CALENDARIO DE ENTREGAS DE PROVEEDORES ========== -->
-            <div class="chart-container border mb-4" id="panel_calendario_entregas">
+            <div class="lfm-panel" id="panel_calendario_entregas">
 
                 <!-- Encabezado de la sección -->
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center chart-title pb-3 mb-3">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
                     <div class="mb-2 mb-md-0">
-                        <span class="font-section-title fw-semibold text-dark">
+                        <h2 class="mb-1">
                             <i class="fa-regular fa-calendar-days text-primary me-2"></i> Calendario de Fechas Límite de Entrega de Proveedores
-                        </span>
+                        </h2>
                         <p class="text-muted font-small mb-0">Estatus de cumplimiento de entregas estimadas por orden a proveedor y partida</p>
                     </div>
 
@@ -223,14 +205,10 @@
             <!-- ========== FIN CALENDARIO DE ENTREGAS ========== -->
 
             <!-- ========== PANEL DETALLE ========== -->
-            <div class="chart-container border mb-4" id="panel_detalle" style="display: none;">
+            <div class="lfm-panel" id="panel_detalle" style="display: none;">
 
                 <!-- Encabezado detalle -->
-                <div class="chart-title d-flex justify-content-between align-items-center">
-                    <div>
-                        <i class="fa-regular fa-file-lines text-primary me-2"></i> Detalle de Orden de Compra Proveedor y Seguimiento
-                    </div>
-                </div>
+                <h2><i class="fa-regular fa-file-lines text-primary me-2"></i> Detalle de Orden de Compra Proveedor y Seguimiento</h2>
 
                 <!-- Botón regresar -->
                 <div class="mb-3">

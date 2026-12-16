@@ -2,107 +2,28 @@
 <!-- Header Admin 01 -->
 <?php require_once("Template/header_01.php"); ?>
 
-<!-- Theme Custom CSS -->
-<link rel="stylesheet" type="text/css" href="<?= assets() ?>/app/css/chart.css?v=<?= version(); ?>">
-<style>
-    .kpi-card {
-        border-radius: 10px;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .kpi-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
-    }
-    .kpi-icon {
-        font-size: 2rem;
-        width: 60px;
-        height: 60px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 12px;
-    }
-    .text-amount {
-        font-size: var(--font-report-title);
-        font-weight: var(--font-weight-bold);
-        line-height: var(--line-height-tight);
-    }
-    .text-label {
-        font-size: var(--font-small);
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        font-weight: var(--font-weight-semibold);
-    }
-    .chart-container {
-        background: #ffffff;
-        border-radius: 10px;
-        padding: 1.5rem;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
-        margin-bottom: 2rem;
-    }
-    .chart-title {
-        font-size: var(--font-section-title);
-        font-weight: var(--font-weight-semibold);
-        color: #333333;
-        margin-bottom: 1.2rem;
-        border-bottom: 1px solid #f0f0f0;
-        padding-bottom: 0.75rem;
-    }
-    .table-custom th {
-        font-size: var(--font-table-header);
-        font-weight: var(--font-weight-semibold);
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        background-color: #fcfcfc;
-    }
-    .bg-primary-lighten { background-color: rgba(13, 110, 253, 0.08) !important; }
-    .bg-success-lighten { background-color: rgba(25, 135, 84, 0.08) !important; }
-    .bg-info-lighten { background-color: rgba(13, 202, 240, 0.08) !important; }
-    .bg-warning-lighten { background-color: rgba(255, 193, 7, 0.08) !important; }
-    .bg-danger-lighten { background-color: rgba(220, 53, 69, 0.08) !important; }
-
-    /* Estilos columna descripción de partida */
-    .col-desc-partida {
-        max-width: 450px;
-        min-width: 250px;
-        white-space: normal !important;
-        word-break: break-word;
-    }
-    #tablePartidasPendientes td:nth-child(10),
-    #tablePartidasPendientes th:nth-child(10) {
-        max-width: 450px !important;
-        white-space: normal !important;
-    }
-</style>
-
+<link rel="stylesheet" href="<?= assets(); ?>/app/css/lfm-modulo.css?v=<?= filemtime(__DIR__ . '/../../Assets/app/css/lfm-modulo.css'); ?>">
+<!-- Estilos exclusivos del módulo, después del tema y de la escala tipográfica común. -->
+<link rel="stylesheet" href="<?= assets() ?>/app/css/seguimiento_ordenes_cliente.css?v=<?= version(); ?>.<?= filemtime(__DIR__ . '/../../Assets/app/css/seguimiento_ordenes_cliente.css'); ?>">
+<link rel="stylesheet" href="<?= assets() ?>/app/css/partidas_pendientes_cotizar.css?v=<?= version(); ?>.<?= filemtime(__DIR__ . '/../../Assets/app/css/partidas_pendientes_cotizar.css'); ?>">
 <!-- Header Admin 02 -->
 <?php require_once("Template/header_02.php"); ?>
 
 <!-- CONTENIDO DE VISTA -->
-<section role="main" class="content-body fondo-general">
+<section role="main" class="content-body lfm-modulo seguimiento-ordenes-cliente ppc-page">
 
-    <header class="page-header">
-        <h2><?= $data['page_form_title']; ?></h2>
-
-        <div class="right-wrapper text-end">
-            <ol class="breadcrumbs">
-                <li>
-                    <a href="<?= base_url() ?>/inicio">
-                        <i class="bx bx-home-alt"></i>
-                    </a>
-                </li>
-                <li><span>Seguimiento</span></li>
-                <li><span>Partidas Pendiente de Cotizar</span></li>
-            </ol>
-            <div class="sidebar-right-toggle" style="cursor: default;"> </div>
+    <header class="page-header lfm-marca">
+        <div class="lfm-marco lfm-marca-interior">
+            <a class="lfm-marca-enlace" href="<?= htmlspecialchars(base_url(), ENT_QUOTES, 'UTF-8') ?>/inicio" aria-label="LFM Control, ir a Inicio">LFM Control</a>
+            <span class="lfm-ruta"><?= htmlspecialchars($data['page_breadcrumb'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span>
         </div>
     </header>
 
-    <!-- start: page -->
-    <div class="row">
-
-        <div class="col-12 loading-panel-showing">
-
+    <div class="lfm-marco">
+        <div class="lfm-contenido loading-panel-showing">
+            <header class="lfm-introduccion">
+                <h1><?= $data['page_form_title']; ?></h1>
+            </header>
             <div class="loading-panel">
                 <div class="bounce-loader">
                     <div class="bounce1"></div>
@@ -112,163 +33,105 @@
             </div>
 
             <!-- ========== FILTROS ========== -->
-            <div class="row mb-4" id="panel_filtros">
-
-                <div class="form-group col-12 mb-2">
-                    <div class="border-bottom pb-2">
-                        <p class="mb-0 fw-semibold text-primary">
-                            <i class="fa-regular fa-filter text-secondary me-2"></i> Filtros de Búsqueda
-                        </p>
+            <section class="lfm-panel" id="panel_filtros" aria-labelledby="ppc_filtros">
+                <h2 id="ppc_filtros">Filtros</h2>
+                <div class="lfm-filtros">
+                    <div class="form-group pt-0 mb-0">
+                        <label class="form-label" for="filtro_proveedor">Proveedor:</label>
+                        <select class="form-control select2 custom-select" id="filtro_proveedor" name="filtro_proveedor" style="width: 100%;">
+                            <option value="">Todos los proveedores</option>
+                        </select>
                     </div>
-                </div>
 
-                <div class="form-group col-12 col-sm-6 col-lg-3 pt-0">
-                    <label class="form-label" for="filtro_proveedor">Proveedor:</label>
-                    <select class="form-control select2 custom-select" id="filtro_proveedor" name="filtro_proveedor" style="width: 100%;">
-                        <option value="">Todos los proveedores</option>
-                    </select>
-                </div>
-
-                <div class="form-group col-12 col-sm-6 col-lg-3 pt-0">
-                    <label class="form-label" for="filtro_proyecto">Proyecto de Venta:</label>
-                    <select class="form-control select2 custom-select" id="filtro_proyecto" name="filtro_proyecto" style="width: 100%;">
-                        <option value="">Todos los proyectos</option>
-                    </select>
-                </div>
-
-                <div class="form-group col-12 col-sm-6 col-lg-2 pt-0">
-                    <label class="form-label" for="filtro_solicitud">Folio Solicitud / Cotización:</label>
-                    <input type="text" class="form-control" autocomplete="off" name="filtro_solicitud" id="filtro_solicitud" placeholder="Buscar por SC...">
-                </div>
-
-                <div class="form-group col-12 col-sm-6 col-lg-2 pt-0">
-                    <label class="form-label" for="filtro_antiguedad">Semáforo de Tiempo:</label>
-                    <select class="form-control form-select selectpicker" name="filtro_antiguedad" id="filtro_antiguedad">
-                        <option value="">Todos los Tiempos</option>
-                        <option value="recientes">🟢 En tiempo (≤ 2 días)</option>
-                        <option value="espera">🟡 En espera (3 a 5 días)</option>
-                        <option value="demoradas">🔴 Demoradas (> 5 días)</option>
-                        <option value="criticas">⚫ Críticas (> 10 días)</option>
-                    </select>
-                </div>
-
-                <div class="form-group col-12 col-sm-6 col-lg-2 pt-0">
-                    <label class="form-label" for="filtro_fecha_ini">Fecha Inicio:</label>
-                    <input type="text" class="form-control inputDateMask" autocomplete="off" data-toggle="datepicker" 
-                           name="filtro_fecha_ini" id="filtro_fecha_ini" placeholder="dd/mm/aaaa" required="" maxlength="10">
-                </div>
-
-                <div class="form-group col-12 col-sm-6 col-lg-2 pt-0">
-                    <label class="form-label" for="filtro_fecha_fin">Fecha Fin:</label>
-                    <input type="text" class="form-control inputDateMask" autocomplete="off" data-toggle="datepicker" 
-                           name="filtro_fecha_fin" id="filtro_fecha_fin" placeholder="dd/mm/aaaa" required="" maxlength="10">
-                </div>
-
-                <div class="form-group col-12 col-sm-6 col-lg-8 pt-0">
-                    <label class="form-label" for="filtro_busqueda">Búsqueda Rápida (Partida, Descripción, Material, Cliente):</label>
-                    <input type="text" class="form-control" autocomplete="off" name="filtro_busqueda" id="filtro_busqueda" placeholder="Buscar por código partida, descripción, cliente...">
-                </div>
-
-                <div class="form-group col-12 col-sm-6 col-lg-2 pt-0 d-flex align-items-end gap-2">
-                    <button type="button" class="btn btn-primary w-100 hvr-float-shadow d-flex justify-content-center align-items-center" id="btnFiltrar" style="height: 38px;">
-                        <i class="fa-regular fa-magnifying-glass me-1"></i> Buscar
-                    </button>
-                    <button type="button" class="btn btn-outline-secondary w-100 hvr-float-shadow d-flex justify-content-center align-items-center" id="btnLimpiar" style="height: 38px;">
-                        <i class="fa-regular fa-rotate-left me-1"></i> Limpiar
-                    </button>
-                </div>
-
-            </div>
-            <!-- ========== FIN FILTROS ========== -->
-
-            <!-- ========== KPI CARDS ========== -->
-            <div class="row mb-4" id="panel_kpis">
-
-                <div class="form-group col-12 mb-3">
-                    <div class="border-bottom pb-2">
-                        <p class="mb-0 fw-semibold text-primary">
-                            <i class="fa-regular fa-file-chart-pie me-2 text-secondary"></i> Indicadores de Rendimiento (KPIs)
-                        </p>
+                    <div class="form-group pt-0 mb-0">
+                        <label class="form-label" for="filtro_proyecto">Proyecto de Venta:</label>
+                        <select class="form-control select2 custom-select" id="filtro_proyecto" name="filtro_proyecto" style="width: 100%;">
+                            <option value="">Todos los proyectos</option>
+                        </select>
                     </div>
-                </div>
 
-                <!-- KPI 1: Partidas Pendientes -->
-                <div class="col-12 col-sm-6 col-lg-3 mb-4">
-                    <div class="card kpi-card shadow-sm border-0 h-100">
-                        <div class="card-body border d-flex align-items-center">
-                            <div class="kpi-icon bg-primary-lighten text-primary me-3">
-                                <i class="fa-solid fa-clipboard-question"></i>
-                            </div>
-                            <div class="w-100">
-                                <span class="text-label text-primary d-block mb-1">Partidas Pendientes</span>
-                                <div class="text-amount text-dark" id="kpi_total_partidas">0</div>
-                                <div class="text-muted text-2">Sin precio de proveedor</div>
-                            </div>
-                        </div>
+                    <div class="form-group pt-0 mb-0">
+                        <label class="form-label" for="filtro_solicitud">Folio Solicitud / Cotización:</label>
+                        <input type="text" class="form-control" autocomplete="off" name="filtro_solicitud" id="filtro_solicitud" placeholder="Buscar por SC...">
                     </div>
-                </div>
 
-                <!-- KPI 2: Proveedores -->
-                <div class="col-12 col-sm-6 col-lg-3 mb-4">
-                    <div class="card kpi-card shadow-sm border-0 h-100">
-                        <div class="card-body border d-flex align-items-center">
-                            <div class="kpi-icon bg-info-lighten text-info me-3">
-                                <i class="fa-solid fa-truck-field"></i>
-                            </div>
-                            <div class="w-100">
-                                <span class="text-label text-info d-block mb-1">Proveedores en Espera</span>
-                                <div class="text-amount text-dark" id="kpi_total_proveedores">0</div>
-                                <div class="text-muted text-2">Con cotizaciones activas</div>
-                            </div>
-                        </div>
+                    <div class="form-group pt-0 mb-0">
+                        <label class="form-label" for="filtro_antiguedad">Semáforo de Tiempo:</label>
+                        <select class="form-control form-select selectpicker" name="filtro_antiguedad" id="filtro_antiguedad">
+                            <option value="">Todos los Tiempos</option>
+                            <option value="recientes">🟢 En tiempo (≤ 2 días)</option>
+                            <option value="espera">🟡 En espera (3 a 5 días)</option>
+                            <option value="demoradas">🔴 Demoradas (> 5 días)</option>
+                            <option value="criticas">⚫ Críticas (> 10 días)</option>
+                        </select>
                     </div>
-                </div>
 
-                <!-- KPI 3: Proyectos de Venta -->
-                <div class="col-12 col-sm-6 col-lg-3 mb-4">
-                    <div class="card kpi-card shadow-sm border-0 h-100">
-                        <div class="card-body border d-flex align-items-center">
-                            <div class="kpi-icon bg-success-lighten text-success me-3">
-                                <i class="fa-solid fa-diagram-project"></i>
-                            </div>
-                            <div class="w-100">
-                                <span class="text-label text-success d-block mb-1">Proyectos Afectados</span>
-                                <div class="text-amount text-dark" id="kpi_total_proyectos">0</div>
-                                <div class="text-muted text-2" id="kpi_total_solicitudes_txt">0 Solicitudes SC</div>
-                            </div>
-                        </div>
+                    <div class="form-group pt-0 mb-0">
+                        <label class="form-label" for="filtro_fecha_ini">Fecha Inicio:</label>
+                        <input type="text" class="form-control inputDateMask" autocomplete="off" data-toggle="datepicker"
+                               name="filtro_fecha_ini" id="filtro_fecha_ini" placeholder="dd/mm/aaaa" required="" maxlength="10">
                     </div>
-                </div>
 
-                <!-- KPI 4: Partidas Demoradas (> 5 días) -->
-                <div class="col-12 col-sm-6 col-lg-3 mb-4">
-                    <div class="card kpi-card shadow-sm border-0 h-100">
-                        <div class="card-body border d-flex align-items-center">
-                            <div class="kpi-icon bg-danger-lighten text-danger me-3">
-                                <i class="fa-solid fa-triangle-exclamation"></i>
-                            </div>
-                            <div class="w-100">
-                                <span class="text-label text-danger d-block mb-1">Demoradas (&gt; 5 días)</span>
-                                <div class="text-amount text-dark" id="kpi_total_demoradas">0</div>
-                                <div class="text-muted text-2" id="kpi_promedio_dias">Promedio: 0 días</div>
-                            </div>
-                        </div>
+                    <div class="form-group pt-0 mb-0">
+                        <label class="form-label" for="filtro_fecha_fin">Fecha Fin:</label>
+                        <input type="text" class="form-control inputDateMask" autocomplete="off" data-toggle="datepicker"
+                               name="filtro_fecha_fin" id="filtro_fecha_fin" placeholder="dd/mm/aaaa" required="" maxlength="10">
                     </div>
-                </div>
 
-            </div>
-            <!-- ========== FIN KPI CARDS ========== -->
-
-            <!-- ========== LISTA DE PARTIDAS PENDIENTES ========== -->
-            <div class="chart-container border mb-4" id="panel_lista_registros">
-
-                <!-- Subtítulo -->
-                <div class="chart-title d-flex justify-content-between align-items-center flex-wrap">
-                    <div>
-                        <i class="fa-regular fa-bars-staggered text-primary me-2"></i> Lista de Partidas Pendientes de Cotizar
+                    <div class="form-group pt-0 mb-0 ppc-search">
+                        <label class="form-label" for="filtro_busqueda">Búsqueda Rápida:</label>
+                        <input type="text" class="form-control" autocomplete="off" name="filtro_busqueda" id="filtro_busqueda" placeholder="Partida, descripción, material o cliente">
                     </div>
-                </div>
 
+                    <div class="ppc-actions">
+                        <button type="button" class="btn btn-primary lfm-btn-action lfm-btn-action--primary" id="btnFiltrar">
+                            <i class="fa-regular fa-magnifying-glass me-1"></i> Buscar
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary lfm-btn-action lfm-btn-action--quiet" id="btnLimpiar">
+                            <i class="fa-regular fa-rotate-left me-1"></i> Limpiar
+                        </button>
+                    </div>
+
+                </div>
+            </section>
+
+            <section class="row g-3" id="panel_kpis" aria-labelledby="ppc_resumen">
+                <div class="col-12">
+                    <p class="executive-eyebrow mb-1">Control de cotizaciones</p>
+                    <h3 class="executive-heading mb-0" id="ppc_resumen">Resumen ejecutivo</h3>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <article class="executive-kpi executive-kpi-open h-100">
+                        <div class="executive-kpi-top"><h4>Partidas Pendientes</h4><i class="fa-solid fa-clipboard-question" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-value" id="kpi_total_partidas">0</div>
+                        <div class="executive-kpi-caption">Sin precio de proveedor</div>
+                    </article>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <article class="executive-kpi executive-kpi-soon h-100">
+                        <div class="executive-kpi-top"><h4>Proveedores en Espera</h4><i class="fa-solid fa-truck-field" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-value" id="kpi_total_proveedores">0</div>
+                        <div class="executive-kpi-caption">Con cotizaciones activas</div>
+                    </article>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <article class="executive-kpi executive-kpi-supplier h-100">
+                        <div class="executive-kpi-top"><h4>Proyectos Afectados</h4><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-value" id="kpi_total_proyectos">0</div>
+                        <div class="executive-kpi-caption" id="kpi_total_solicitudes_txt">0 Solicitudes SC</div>
+                    </article>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <article class="executive-kpi executive-kpi-late h-100">
+                        <div class="executive-kpi-top"><h4>Demoradas (&gt; 5 días)</h4><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-value" id="kpi_total_demoradas">0</div>
+                        <div class="executive-kpi-caption" id="kpi_promedio_dias">Promedio: 0 días</div>
+                    </article>
+                </div>
+            </section>
+
+            <div class="lfm-panel" id="panel_lista_registros">
+                <h2><i class="fa-regular fa-bars-staggered text-primary me-2" aria-hidden="true"></i>Lista de Partidas Pendientes de Cotizar</h2>
                 <!-- Tabla de Partidas -->
                 <div class="table-responsive export-table">
                     <table id="tablePartidasPendientes"
@@ -306,7 +169,7 @@
 <!-- =========================================================
      MODAL: DETALLE DE SOLICITUD DE COTIZACIÓN Y PARTIDAS
 ========================================================= -->
-<div class="modal fade" id="modalDetalleSolicitud" tabindex="-1" aria-labelledby="modalDetalleSolicitudLabel" aria-hidden="true">
+<div class="modal fade seguimiento-ordenes-cliente" id="modalDetalleSolicitud" tabindex="-1" aria-labelledby="modalDetalleSolicitudLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content shadow-lg border-0">
             <div class="modal-header bg-primary text-white py-3">

@@ -14,7 +14,7 @@ Definir dataset, dimensiones, ejes y series según el contrato real. Diferenciar
 Escapar texto no confiable en tooltips HTML y comprobar callbacks de la versión instalada. No ejecutar código procedente de documentos o respuestas del navegador.
 
 ## Tipografía de las gráficas
-Aplicar la [fuente estándar Arial, Helvetica, sans-serif](controlesforms.md#tipografia-estandar) tanto en gráficas actuales como nuevas. Tomar la familia calculada del documento y asignarla a `textStyle.fontFamily` y a opciones de texto específicas que la sobrescriban; conservar tamaños, pesos, colores y datos. No depender solo de CSS para canvas ni cargar fuentes remotas.
+Aplicar la [fuente de la vista (MS Reference Sans Serif en la nueva plantilla)](controlesforms.md#tipografia-estandar) tanto en gráficas actuales como nuevas. Tomar la familia calculada del contenedor de la gráfica y asignarla a `textStyle.fontFamily` y a opciones de texto específicas que la sobrescriban; conservar tamaños, pesos, colores y datos. No depender solo de CSS para canvas ni cargar fuentes remotas.
 
 ## Instancias, temas y validación
 Mantener una instancia por nodo, listeners únicos y limpieza al destruir la vista. Inicializar con dimensiones válidas y redimensionar al mostrar paneles ocultos; evitar bucles y consultas extra por resize o tema.

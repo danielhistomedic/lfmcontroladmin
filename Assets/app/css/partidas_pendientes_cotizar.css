@@ -1,0 +1,51 @@
+.ppc-page .lfm-filtros {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ppc-page .ppc-actions { display: flex; gap: 8px; }
+.ppc-page .ppc-actions button { flex: 1; }
+@media (max-width: 1350px) {
+    .ppc-page .lfm-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ppc-page .ppc-search, .ppc-page .ppc-actions { grid-column: 1 / -1; }
+}
+@media (max-width: 575px) {
+    .ppc-page .lfm-filtros { grid-template-columns: minmax(0, 1fr); }
+}
+@layer lfm-dt-controls {
+    #modalDetalleSolicitud :is(.fs-13, .fs-14, td, th, .badge, .btn) { font-size: 12px !important; }
+    #modalDetalleSolicitud .fs-11 { font-size: 11px !important; }
+}
+    /* Estilos columna descripción de partida */
+    .ppc-page .col-desc-partida {
+        max-width: 450px;
+        min-width: 250px;
+        white-space: normal !important;
+        word-break: break-word;
+    }
+    #tablePartidasPendientes td:nth-child(10),
+    #tablePartidasPendientes th:nth-child(10) {
+        max-width: 450px !important;
+        white-space: normal !important;
+    }
+/* Acción secundaria compacta del listado de partidas. */
+.seguimiento-ordenes-cliente #tablePartidasPendientes .oc-ver-detalle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 3px 8px !important;
+    font-weight: 400;
+    line-height: 20px;
+    gap: 2px;
+    color: var(--oc-accent);
+    background: transparent;
+    border: 1px solid var(--oc-border);
+    box-shadow: none;
+}
+.seguimiento-ordenes-cliente #tablePartidasPendientes .oc-ver-detalle:is(:hover, :focus-visible) {
+    background: var(--oc-soft);
+    border-color: currentColor;
+}
+.seguimiento-ordenes-cliente #tablePartidasPendientes .oc-ver-detalle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}

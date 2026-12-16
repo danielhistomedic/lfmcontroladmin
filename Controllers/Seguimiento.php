@@ -470,13 +470,13 @@ class Seguimiento extends Controllers
                 $venta_id_enc = openssl_encrypt($arrData[$i]['venta_id'], METHODENCRIPT, KEY);
                 $pedido_id_enc = openssl_encrypt($arrData[$i]['pedido_id'], METHODENCRIPT, KEY);
 
-                $btnDetalle = '<button type="button" class="mb-1 mt-1 me-1 btn btn-xs btn-outline-info" '
+                $btnDetalle = '<button type="button" class="btn btn-sm btn-outline-info oc-ver-detalle" '
                     . 'data-animation="' . $data_animation . '" '
                     . 'onclick="fntVerDetalle(this)" '
                     . 'data-venta-id="' . $venta_id_enc . '" '
                     . 'data-pedido-id="' . $pedido_id_enc . '" '
                     . 'title="Ver Detalle y Seguimiento">'
-                    . '<i class="fa-sharp fa-regular fa-magnifying-glass"></i></button>';
+                    . '<i class="fa-regular fa-eye" aria-hidden="true"></i> Ver Detalle</button>';
 
                 $btnDetalle = (!empty($this->permisosMod['r'])) ? $btnDetalle : '';
                 $arrData[$i]['options'] = $btnDetalle;
@@ -1212,13 +1212,13 @@ class Seguimiento extends Controllers
                 $venta_id_enc  = !empty($arrData[$i]['venta_id']) ? openssl_encrypt($arrData[$i]['venta_id'], METHODENCRIPT, KEY) : '';
 
                 // Botón Ver Detalle
-                $btnDetalle = '<button type="button" class="mb-1 mt-1 me-1 btn btn-xs btn-outline-info" '
+                $btnDetalle = '<button type="button" class="btn btn-sm btn-outline-info oc-ver-detalle" '
                     . 'data-animation="' . $data_animation . '" '
                     . 'onclick="fntVerDetalle(this)" '
                     . 'data-pedido-id="' . $pedido_id_enc . '" '
                     . 'data-venta-id="' . $venta_id_enc . '" '
                     . 'title="Ver Detalle y Seguimiento">'
-                    . '<i class="fa-sharp fa-regular fa-magnifying-glass"></i></button>';
+                    . '<i class="fa-regular fa-eye" aria-hidden="true"></i> Ver Detalle</button>';
 
                 $btnDetalle = (!empty($this->permisosMod['r'])) ? $btnDetalle : '';
                 $arrData[$i]['options'] = $btnDetalle;
@@ -1865,11 +1865,11 @@ class Seguimiento extends Controllers
 
                 // 4. Botón Ver Detalle
                 $cotizacion_id = intval($arrData[$i]['cotizacion_id']);
-                $btnDetalle = '<button type="button" class="mb-1 mt-1 me-1 btn btn-xs btn-outline-info" '
+                $btnDetalle = '<button type="button" class="btn btn-sm btn-outline-info oc-ver-detalle" '
                     . 'data-animation="' . $data_animation . '" '
                     . 'onclick="fntVerDetalleSolicitud(' . $cotizacion_id . ')" '
                     . 'title="Ver Detalle de Solicitud">'
-                    . '<i class="fa-sharp fa-regular fa-magnifying-glass"></i></button>';
+                    . '<i class="fa-regular fa-eye" aria-hidden="true"></i> Ver Detalle</button>';
 
                 $btnDetalle = (!empty($this->permisosMod['r'])) ? $btnDetalle : '';
                 $arrData[$i]['options'] = $btnDetalle;
