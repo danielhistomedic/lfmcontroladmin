@@ -39,7 +39,7 @@ class LoginModel extends Mysql
     /** Solo reconoce el nuevo selector hasheado, vigente y no revocado; omite tokens legacy. */
     public function findToken(string $selectorHash): array
     {
-        $rows = $this->statement('SELECT id, usuario, password_hash FROM ssf_login_token
+        $rows = $this->statement('SELECT id, usuario, password_hash, UNIX_TIMESTAMP(expiry_date) AS expires_at FROM ssf_login_token
             WHERE selector_hash = :selector AND is_expired = 0 AND expiry_date > CURRENT_TIMESTAMP LIMIT 2',
             ['selector' => $selectorHash])->fetchAll(PDO::FETCH_ASSOC);
         return count($rows) === 1 ? $rows[0] : [];

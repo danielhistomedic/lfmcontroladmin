@@ -381,33 +381,45 @@ window.jQuery(document).on('select2:open', e => {
 
 })
 
-window.onmousedown = function () {
-
-    // console.log('onmousedown');
-
-    getFunctionData('UsuarioSesion', 'getEstatusSesion', '', function (repsonseObj) {
-        if (repsonseObj.data.respuesta == 'Cerrar Sesion') {
-            window.location.href = base_url + "/login";
-            // location.reload();
-        }
+// Una sola consulta por intervalo de actividad. No repetir operaciones del usuario.
+(function () {
+    let pending = false, last = Date.now(), leaving = false;
+    function expired() {
+        if (leaving) return;
+        leaving = true;
+        window.alert('La sesi\u00f3n termin\u00f3. Vuelva a iniciar sesi\u00f3n.');
+        window.location.replace(base_url + '/login');
+    }
+    $(document).on('ajaxError.lfmSession', function (_, xhr) {
+        if (xhr.status === 401 && (xhr.responseJSON?.codigo === 'SESSION_REQUIRED'
+            || xhr.getResponseHeader('X-LFM-Session') === 'expired')) expired();
     });
-
-    /*==================================================================
-    [ Funciones SetInterval ]*/
-    // const milisegundos = 5 * 1000;
-    // setInterval(function() {
-    //     getFunctionData('UsuarioSesion', 'getEstatusSesion', '', function(repsonseObj) {
-    //         console.log(repsonseObj);
-    //         if (repsonseObj.data.respuesta == 'Cerrar Sesion') {
-    //             window.location.href = base_url + "/login";
-    //             // location.reload();
-    //         }
-    //     });
-    // }, milisegundos);
-
-}
-
-
+    function check() {
+        if (leaving || pending || document.hidden || Date.now() - last < 60000) return;
+        pending = true;
+        last = Date.now();
+        $.ajax({
+            url: base_url + '/UsuarioSesion/getEstatusSesion',
+            dataType: 'json', cache: false, timeout: 15000
+        }).always(function () { pending = false; }).done(function (res) {
+            if (res?.data?.respuesta === 'Cerrar Sesion') return expired();
+            if (res?.data?.respuesta === 'Sesion Activa') {
+                if (res.data.logoutToken) $('form[action$="/logout"] input[name="token"]').val(res.data.logoutToken);
+                $('#lfm-session-warning').remove();
+                return;
+            }
+            warn();
+        }).fail(warn);
+    }
+    function warn() {
+        if (leaving || document.getElementById('lfm-session-warning')) return;
+        $('<div id="lfm-session-warning" role="alert" class="alert alert-warning fixed-bottom mb-0">')
+            .text('No se pudo comprobar la sesi\u00f3n. Revise la conexi\u00f3n. ')
+            .append($('<button type="button" class="btn btn-sm btn-outline-secondary">Reintentar</button>')
+                .on('click', function () { last = 0; check(); })).appendTo(document.body);
+    }
+    ['pointerdown', 'keydown', 'visibilitychange'].forEach(event => document.addEventListener(event, check));
+})();
 
 /*==================================================================
 [ Functions Windows Load ]*/

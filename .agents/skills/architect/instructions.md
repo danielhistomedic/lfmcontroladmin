@@ -25,3 +25,5 @@ En la nueva plantilla, seguir [DataTables de Proyecto de Venta](../../rules/data
 En las DataTables de la nueva plantilla, aplicar el [estándar de Ver Detalle](../../rules/datatables.md#ver-detalle). Mantener la acción compacta en el cuerpo de la tabla, separada de las herramientas de 38 px. Reutilizar estilos compartidos sin trasladar identificadores de Proyecto de Venta a otros módulos.
 
 Al trabajar con navegación, aplicar el [estándar del menú lateral](../../rules/controlesforms.md#menu-lateral) en todos los módulos actuales y nuevos. Mantener la tipografía en la hoja compartida, independiente de la adopción de .lfm-modulo.
+
+Al modificar el acceso o sus estilos compartidos, aplicar el [estándar del Login](../../rules/controlesforms.md#login). Mantener el acceso independiente del menú lateral y reutilizar la plantilla compartida sin extender los estilos de Login a otros módulos.

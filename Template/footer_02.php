@@ -1,5 +1,5 @@
 <!-- Custom Genral js-->
-<script src="<?= assets(); ?>/app/js/main.js?v=<?= version(); ?>"></script>
+<script src="<?= assets(); ?>/app/js/main.js?v=<?= version(); ?>.<?= filemtime(__DIR__ . '/../Assets/app/js/main.js'); ?>"></script>
 <script src="<?= assets(); ?>/app/js/formats.js?v=<?= version(); ?>"></script>
 <script src="<?= assets(); ?>/app/js/alertas.js?v=<?= version(); ?>"></script>
 <script src="<?= assets(); ?>/app/js/animate.js?v=<?= version(); ?>"></script>

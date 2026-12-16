@@ -686,6 +686,9 @@ class AlmacenModel extends Mysql
                             ELSE 0
                         END AS requiere_devolucion,
                         (SELECT COUNT(*) FROM tb_pases_salida_detalle d WHERE d.pase_salida_id = p.id) AS total_partidas,
+                        (SELECT COUNT(*) FROM tb_pases_salida_detalle d
+                         WHERE d.pase_salida_id = p.id AND d.estatus = 1
+                           AND d.fecha_retorno >= '1000-01-01') AS partidas_devueltas,
                         (SELECT IFNULL(SUM(d.cantidad), 0) FROM tb_pases_salida_detalle d WHERE d.pase_salida_id = p.id) AS total_piezas,
                         (SELECT COUNT(*) FROM tb_pases_salida_adjuntos a WHERE a.pase_salida_id = p.id) AS total_adjuntos,
                         CASE WHEN p.firma_recibe IS NOT NULL AND TRIM(p.firma_recibe) != '' THEN 1 ELSE 0 END AS tiene_firma
@@ -746,20 +749,51 @@ class AlmacenModel extends Mysql
                 $arrValues['fecha_inicio'] = $filtros['fecha_inicio'];
             }
             if (!empty($filtros['fecha_fin'])) {
-                $sql .= " AND p.fecha <= :fecha_fin ";
+                $sql .= " AND p.fecha < DATE_ADD(:fecha_fin, INTERVAL 1 DAY) ";
                 $arrValues['fecha_fin'] = $filtros['fecha_fin'];
             }
 
-            // Filtro por Búsqueda libre (Folio, Proyecto, Recibió)
-            if (!empty($filtros['busqueda'])) {
-                $sql .= " AND (p.folio LIKE :busqueda OR v.proyecto_id LIKE :busqueda OR v.titulo LIKE :busqueda OR p.nombre_recibio_salida LIKE :busqueda) ";
-                $arrValues['busqueda'] = '%' . trim($filtros['busqueda']) . '%';
+            // EXISTS conserva una fila por pase aunque coincidan varias partidas.
+            $texto = $filtros['busqueda'] ?? '';
+            $texto = is_string($texto) ? mb_substr(trim($texto), 0, 200, 'UTF-8') : '';
+            if ($texto !== '') {
+                $patron = '%' . strtr($texto, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+                $sql .= " AND (
+                    CONCAT_WS(' ', IFNULL(p.folio, CONCAT('PS-', LPAD(p.id, 5, '0'))),
+                        v.proyecto_id, v.titulo, v.cliente_final,
+                        IFNULL(c.nombre_comercial, IFNULL(c.razon_social, 'PÚBLICO GENERAL')), c.razon_social,
+                        vd.ccvemedico, vd.cnombre, vd.cpriapellido, vd.csegapellido,
+                        p.nombre_recibio_salida, p.calidad_salida, p.calidad_otros_especifique, p.observaciones)
+                        LIKE :texto_pase ESCAPE '!'
+                    OR EXISTS (
+                        SELECT 1 FROM tb_pases_salida_detalle d
+                        LEFT JOIN tb_materiales m ON m.ccvematerial = d.ccvematerial
+                        WHERE d.pase_salida_id = p.id
+                          AND CONCAT_WS(' ', d.ccvematerial, m.ccveMaterialAlmacen, d.descripcion,
+                              m.cDescripcion, d.observaciones) LIKE :texto_producto ESCAPE '!'
+                    )
+                ) ";
+                $arrValues['texto_pase'] = $patron;
+                $arrValues['texto_producto'] = $patron;
             }
 
             $sql .= " ORDER BY p.fecha DESC, p.id DESC";
 
             $arrResponse = $this->select($sql, $arrValues);
-            return is_array($arrResponse) ? $arrResponse : [];
+            if (!is_array($arrResponse)) {
+                return [];
+            }
+            // La firma de una venta también marca estatus 1. Solo una recepción fechada acredita retorno.
+            foreach ($arrResponse as &$pase) {
+                $total = (int)$pase['total_partidas'];
+                $pase['devuelto'] = $total > 0 && (int)$pase['partidas_devueltas'] === $total;
+                if ($pase['devuelto']) {
+                    $pase['requiere_devolucion'] = 0;
+                    $pase['dias_transcurridos'] = 0;
+                }
+            }
+            unset($pase);
+            return $arrResponse;
         } catch (\Throwable $th) {
             getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
             return [];
@@ -859,6 +893,7 @@ class AlmacenModel extends Mysql
                         d.fchregistro,
                         d.estatus,
                         d.fecha_retorno,
+                        IFNULL(d.observaciones_recepcion, '') AS observaciones_recepcion,
                         IFNULL(m.ccveMaterialAlmacen, '') AS ccn,
                         IFNULL(m.iExistenciaActual, 0) AS existencia_actual
                     FROM tb_pases_salida_detalle d
@@ -1002,32 +1037,19 @@ class AlmacenModel extends Mysql
                 }
 
                 $dias = intval($p['dias_transcurridos']);
-                $motivo = strtoupper(trim($p['calidad_salida'] ?? ''));
-                $esVenta = ($motivo === 'VENTA');
-                $fueEntregado = ($p['estatus'] === 'ENTREGADO');
-
-                if ($fueEntregado) {
+                if ($p['estatus'] === 'ENTREGADO') {
                     $entregados++;
                 }
-
-                // Si el material requiere devolución al almacén (Préstamo, Demo, Garantía, Servicio, Consignación, etc.)
-                if (!$esVenta) {
-                    $pendientesDevolucion++;
-                    if ($dias < 15) {
-                        $menos15Dias++;
-                    } elseif ($dias <= 30) {
-                        $de15a30Dias++;
-                    } else {
-                        $mas30Dias++;
-                    }
+                if (empty($p['requiere_devolucion'])) {
+                    continue;
+                }
+                $pendientesDevolucion++;
+                if ($dias < 15) {
+                    $menos15Dias++;
+                } elseif ($dias <= 30) {
+                    $de15a30Dias++;
                 } else {
-                    if ($dias < 15) {
-                        $menos15Dias++;
-                    } elseif ($dias <= 30) {
-                        $de15a30Dias++;
-                    } else {
-                        $mas30Dias++;
-                    }
+                    $mas30Dias++;
                 }
             }
 
@@ -1074,6 +1096,7 @@ class AlmacenModel extends Mysql
                     $agrupado[$key] = [
                         'cliente'         => $p['nombre_cliente'],
                         'motivo_salida'   => $p['calidad_salida'],
+                        'observaciones'   => [],
                         'total_pases'     => 0,
                         'pendientes'      => 0,
                         'entregados'      => 0,
@@ -1084,15 +1107,19 @@ class AlmacenModel extends Mysql
                 }
 
                 $agrupado[$key]['total_pases']++;
-                $esVenta = (strtoupper(trim($p['calidad_salida'])) === 'VENTA');
+                $nota = trim($p['observaciones'] ?? '');
+                if ($nota !== '') {
+                    $agrupado[$key]['observaciones'][] = $p['folio'] . ': ' . $nota;
+                }
                 if ($p['estatus'] === 'ENTREGADO') {
                     $agrupado[$key]['entregados']++;
                 }
 
-                // Material que requiere devolución al almacén o pendiente de entrega
-                if (!$esVenta || $p['estatus'] === 'PENDIENTE') {
-                    $agrupado[$key]['pendientes']++;
+                // Solo los pases abiertos aportan antigüedad al reporte.
+                if (empty($p['requiere_devolucion']) && ($p['devuelto'] || $p['estatus'] !== 'PENDIENTE')) {
+                    continue;
                 }
+                $agrupado[$key]['pendientes']++;
 
                 $dias = intval($p['dias_transcurridos']);
                 $agrupado[$key]['suma_dias'] += $dias;
@@ -1102,7 +1129,7 @@ class AlmacenModel extends Mysql
             }
 
             foreach ($agrupado as &$item) {
-                $item['promedio_dias'] = $item['total_pases'] > 0 ? round($item['suma_dias'] / $item['total_pases'], 1) : 0;
+                $item['promedio_dias'] = $item['pendientes'] > 0 ? round($item['suma_dias'] / $item['pendientes'], 1) : 0;
             }
             unset($item);
 
@@ -1143,6 +1170,7 @@ class AlmacenModel extends Mysql
                     $agrupado[$key] = [
                         'vendedor'        => $p['nombre_vendedor'],
                         'motivo_salida'   => $p['calidad_salida'],
+                        'observaciones'   => [],
                         'total_pases'     => 0,
                         'pendientes'      => 0,
                         'entregados'      => 0,
@@ -1153,15 +1181,19 @@ class AlmacenModel extends Mysql
                 }
 
                 $agrupado[$key]['total_pases']++;
-                $esVenta = (strtoupper(trim($p['calidad_salida'])) === 'VENTA');
+                $nota = trim($p['observaciones'] ?? '');
+                if ($nota !== '') {
+                    $agrupado[$key]['observaciones'][] = $p['folio'] . ': ' . $nota;
+                }
                 if ($p['estatus'] === 'ENTREGADO') {
                     $agrupado[$key]['entregados']++;
                 }
 
-                // Material que requiere devolución al almacén o pendiente de entrega
-                if (!$esVenta || $p['estatus'] === 'PENDIENTE') {
-                    $agrupado[$key]['pendientes']++;
+                // Solo los pases abiertos aportan antigüedad al reporte.
+                if (empty($p['requiere_devolucion']) && ($p['devuelto'] || $p['estatus'] !== 'PENDIENTE')) {
+                    continue;
                 }
+                $agrupado[$key]['pendientes']++;
 
                 $dias = intval($p['dias_transcurridos']);
                 $agrupado[$key]['suma_dias'] += $dias;
@@ -1171,7 +1203,7 @@ class AlmacenModel extends Mysql
             }
 
             foreach ($agrupado as &$item) {
-                $item['promedio_dias'] = $item['total_pases'] > 0 ? round($item['suma_dias'] / $item['total_pases'], 1) : 0;
+                $item['promedio_dias'] = $item['pendientes'] > 0 ? round($item['suma_dias'] / $item['pendientes'], 1) : 0;
             }
             unset($item);
 

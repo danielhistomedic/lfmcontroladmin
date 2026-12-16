@@ -30,53 +30,20 @@ document.addEventListener("DOMContentLoaded", function(event) {
 
     /*==================================================================
     [ Otras funciones ]*/
-    positionCursor();
-
+    ShowHideInputPassword();
 });
 
-
-
-
-/*==================================================================
-[ Window ]*/
-
-window.addEventListener('load', function() {
-
-    ShowHideInputPassword();
-
-}, false);
-
-
-/*==================================================================
-[ Otras Funciones ]*/
-
 function ShowHideInputPassword() {
-
-    /*==================================================================
-    [ Show hide input ]*/
-
-    $('.show-hide-login').show();
-    $('.show-hide-login span').addClass('show');
-
-    $('.show-hide-login span').click(function() {
-        if ($(this).hasClass('show')) {
-            if (document.querySelector('#pass')) {
-                $('#pass').attr('type', 'text');
-            }
-            $(this).removeClass('show');
-        } else {
-            if (document.querySelector('#pass')) {
-                $('#pass').attr('type', 'password');
-            }
-            $(this).addClass('show');
-        }
-    });
-
-    $('form button[type="submit"]').on('click', function() {
-        $('.show-hide-login span').addClass('show');
-        $('.show-hide-login').parent().find('#pass').attr('type', 'password');
-    });
-
+    const field = document.getElementById('pass');
+    const toggle = document.querySelector('.show-hide-login');
+    function setVisible(visible) {
+        field.type = visible ? 'text' : 'password';
+        toggle.textContent = visible ? 'Ocultar' : 'Mostrar';
+        toggle.setAttribute('aria-label', toggle.textContent + ' contrase\u00f1a');
+    }
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => setVisible(field.type === 'password'));
+    field.form.addEventListener('submit', () => setVisible(false));
 }
 
 function login(event, form) {
@@ -98,24 +65,6 @@ function login(event, form) {
         }
     });
 }
-function positionCursor() {
-
-    var usuario = document.getElementById('email').value;
-    if (usuario == '') {
-        setTimeout(() => {
-            document.getElementById('email').focus();
-        }, 500);
-
-    } else {
-        setTimeout(() => {
-            document.getElementById('pass').focus();
-        }, 2000);
-    }
-
-
-}
-
-
 /*==================================================================
 [ Functions Set Ajax ]*/
 

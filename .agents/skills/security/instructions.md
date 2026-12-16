@@ -10,3 +10,5 @@ Revisar `Libraries/Core/Session.php`, los helpers de permisos y `Config/Modulos.
 En reemplazo de adjuntos, guardar y validar el archivo nuevo y confirmar la actualización antes de eliminar el anterior; prever limpieza del nuevo si falla la operación para evitar pérdida de datos.
 
 Documentar obligatoriamente los cambios de seguridad en código nuevo o modificado: explicar controles y restricciones no evidentes sin exponer secretos ni datos de clientes, proveedores y personal. Usar PHPDoc cuando corresponda y retirar o actualizar comentarios que atribuyan al código protecciones que no implemente, conforme a la regla PHP 8.2.
+
+Al modificar el acceso o sus estilos compartidos, aplicar el [estándar del Login](../../rules/controlesforms.md#login). Verificar que los cambios visuales preserven el CSRF, la ocultación de la contraseña y la persistencia opcional por dispositivo.

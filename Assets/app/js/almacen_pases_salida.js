@@ -8,6 +8,14 @@ var tableReporteCli = null;
 var tableReporteVen = null;
 var selectedPaseId = null;
 
+// Cada tabla necesita opciones propias porque LfmTables adapta las columnas visibles.
+function botonesPases(titulo) {
+    return [
+        { extend: 'excelHtml5', title: titulo, exportOptions: { modifier: { selected: null } } },
+        { extend: 'colvis', postfixButtons: ['colvisRestore'] }
+    ];
+}
+
 // Signature Pad state
 var canvas = null;
 var ctx = null;
@@ -22,6 +30,7 @@ var currentPaseAdjuntos = [];
 
 document.addEventListener("DOMContentLoaded", function () {
     // 1. Inicializar DataTables Principal
+    iniciarFiltrosKpi();
     initDataTablePases();
 
     // 2. Inicializar Signature Pad
@@ -32,6 +41,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // 3. Inicializar Tablas de Reporte
     initReportesTablas();
+
+    // Las tres barras ya existen. Excel permanece oculto hasta confirmar el permiso e.
+    if (typeof menu !== 'undefined') validaPermisoExportar(menu);
 
     // 4. Eventos de Filtros
     const btnAplicar = document.getElementById('btnAplicarFiltros');
@@ -50,37 +62,13 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Auto-búsqueda en selects
-    ['selectFiltroEstatus', 'selectFiltroVendedor', 'selectFiltroMotivo', 'selectFiltroAlmacen'].forEach(function (id) {
-        const el = document.getElementById(id);
-        if (el) {
-            el.addEventListener('change', function () {
-                ejecutarBusquedaPases();
-            });
-        }
-    });
-
-    // Enter y cambio en input de filtro de cliente
-    const txtCliente = document.getElementById('txtFiltroCliente');
-    if (txtCliente) {
-        txtCliente.addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                ejecutarBusquedaPases();
-            }
-        });
-        txtCliente.addEventListener('change', function () {
-            ejecutarBusquedaPases();
-        });
-    }
-
     // Enter en input de búsqueda libre
     const txtBusqueda = document.getElementById('txtFiltroBusqueda');
     if (txtBusqueda) {
-        txtBusqueda.addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') {
+        txtBusqueda.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.isComposing) {
                 e.preventDefault();
-                ejecutarBusquedaPases();
+                if (!e.repeat) ejecutarBusquedaPases();
             }
         });
     }
@@ -138,6 +126,21 @@ document.addEventListener("DOMContentLoaded", function () {
 [ 1. DataTables Principal de Pases de Salida ]
 ==================================================================*/
 
+function columnaObservaciones() {
+    return {
+        data: 'observaciones',
+        defaultContent: '',
+        render: function (data, type, row) {
+            const nota = typeof data === 'string' ? data.trim() : '';
+            const notas = Array.isArray(data) ? data : (nota ? [(row.folio ? row.folio + ': ' : '') + nota] : []);
+            if (type !== 'display') return notas.join(' | ');
+            return notas.length
+                ? '<div class="text-wrap text-break" style="min-width: 380px;">' + notas.map(nota => htmlEncode(nota)).join('<br>') + '</div>'
+                : '&mdash;';
+        }
+    };
+}
+
 function initDataTablePases() {
     const tableEl = '#tablePasesSalida';
 
@@ -147,6 +150,7 @@ function initDataTablePases() {
     }
 
     tablePases = LfmTables.create($(tableEl), {
+        buttons: botonesPases('Pases de salida'),
         destroy: true,
         processing: true,
         serverSide: false,
@@ -195,14 +199,14 @@ function initDataTablePases() {
                     }
 
                     const numAdjuntos = parseInt(row.total_adjuntos) || 0;
-                    const badgeAdj = numAdjuntos > 0 ? `<span class="badge bg-warning text-dark position-absolute top-0 start-100 translate-middle badge-pill py-0 px-1" style="font-size: 0.65rem;">${numAdjuntos}</span>` : '';
+                    const badgeAdj = numAdjuntos > 0 ? `<span class="badge bg-warning text-dark position-absolute top-0 start-100 translate-middle badge-pill py-0 px-1" style="font-size: var(--font-body);">${numAdjuntos}</span>` : '';
 
                     return `
                         <div class="btn-group" role="group">
-                            <button type="button" class="btn btn-sm btn-primary py-1 px-2 me-1" 
+                            <button type="button" class="btn btn-sm pase-ver-detalle me-1" 
                                     onclick="cargarDetallePase(${row.id}); event.stopPropagation();" 
                                     title="Ver Detalle Completo">
-                                <i class="fa-solid fa-eye"></i>
+                                <i class="fa-regular fa-eye" aria-hidden="true"></i> Ver Detalle
                             </button>
                             ${btnEntrega}
                             <button type="button" class="btn btn-sm btn-secondary py-1 px-2 position-relative" 
@@ -217,9 +221,11 @@ function initDataTablePases() {
             },
             {
                 data: 'folio',
-                className: 'text-center fw-bold text-primary',
+                className: 'text-center fw-bold',
                 render: function (data, type, row) {
-                    return `<span class="badge bg-light text-primary border border-primary px-2 py-1">${data}</span>`;
+                    if (type !== 'display') return data;
+                    const estado = row.estatus === 'ENTREGADO' || row.estatus === 'CANCELADO' ? row.estatus : 'PENDIENTE';
+                    return `<span class="badge-status-${estado.toLowerCase()}" title="${estado}">${htmlEncode(data)}</span>`;
                 }
             },
             {
@@ -257,6 +263,7 @@ function initDataTablePases() {
                     return `<span class="badge bg-secondary">${htmlEncode(data || 'VENTA')}</span>`;
                 }
             },
+            columnaObservaciones(),
             {
                 data: 'cdscalmacen',
                 render: function (data) {
@@ -288,6 +295,7 @@ function initDataTablePases() {
                 data: 'dias_transcurridos',
                 className: 'text-center',
                 render: function (data, type, row) {
+                    if (row.devuelto) return type === 'display' ? '<span class="badge bg-success">Devuelto</span>' : (type === 'sort' ? 0 : 'Devuelto');
                     const dias = parseInt(data) || 0;
                     if (dias < 15) {
                         return `<span class="badge-semaforo-verde" title="Menos de 15 días (En tiempo)">🟢 ${dias} día${dias === 1 ? '' : 's'}</span>`;
@@ -308,17 +316,10 @@ function initDataTablePases() {
 }
 
 function obtenerValoresFiltros() {
-    const clienteVal = ($('#txtFiltroCliente').val() || '').trim();
     return {
-        cliente: clienteVal,
-        cliente_id: clienteVal,
-        estatus: $('#selectFiltroEstatus').val() || '',
-        vendedor: $('#selectFiltroVendedor').val() || '',
-        motivo_salida: $('#selectFiltroMotivo').val() || '',
-        almacen: $('#selectFiltroAlmacen').val() || '',
         fecha_inicio: $('#txtFiltroFechaInicio').val() || '',
         fecha_fin: $('#txtFiltroFechaFin').val() || '',
-        busqueda: $('#txtFiltroBusqueda').val() || ''
+        busqueda: ($('#txtFiltroBusqueda').val() || '').trim()
     };
 }
 
@@ -329,12 +330,38 @@ function ejecutarBusquedaPases() {
     recargarReportesTablas();
 }
 
+function iniciarFiltrosKpi() {
+    const botones = document.querySelectorAll('#container_kpi_cards .pase-kpi');
+    let activo = 'total_pases';
+
+    // DataTables comparte los filtros entre instancias. Solo aplicar a la lista principal.
+    $.fn.dataTable.ext.search.push(function (settings, data, index, pase) {
+        if (settings.nTable.id !== 'tablePasesSalida' || activo === 'total_pases') return true;
+        if (activo === 'entregados') return pase.estatus === 'ENTREGADO';
+        if (Number(pase.requiere_devolucion) !== 1) return false;
+        const dias = Number(pase.dias_transcurridos);
+        switch (activo) {
+            case 'menos_15': return dias < 15;
+            case '15_a_30': return dias >= 15 && dias <= 30;
+            case 'mas_30': return dias > 30;
+            default: return true;
+        }
+    });
+
+    function seleccionar(clave) {
+        activo = clave;
+        botones.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.kpi === activo)));
+    }
+
+    botones.forEach(btn => btn.addEventListener('click', function () {
+        seleccionar(activo === btn.dataset.kpi ? 'total_pases' : btn.dataset.kpi);
+        cerrarPanelDetalle();
+        tablePases.draw();
+    }));
+    document.getElementById('btnLimpiarFiltros')?.addEventListener('click', () => seleccionar('total_pases'));
+}
+
 function limpiarFiltrosPases() {
-    $('#txtFiltroCliente').val('');
-    $('#selectFiltroEstatus').val('');
-    $('#selectFiltroVendedor').val('');
-    $('#selectFiltroMotivo').val('');
-    $('#selectFiltroAlmacen').val('');
     $('#txtFiltroFechaInicio').val('');
     $('#txtFiltroFechaFin').val('');
     $('#txtFiltroBusqueda').val('');
@@ -452,6 +479,10 @@ function actualizarAnalisisEjecutivo(analisis) {
 [ 2. Panel de Detalle de Pase ]
 ==================================================================*/
 
+function partidaDevuelta(part) {
+    return Number(part.estatus) === 1 && String(part.fecha_retorno || '').trim() >= '1000-01-01';
+}
+
 function cargarDetallePase(id) {
     if (!id) return;
     selectedPaseId = id;
@@ -492,7 +523,10 @@ function cargarDetallePase(id) {
             // Semáforo
             const dias = parseInt(h.dias_transcurridos) || 0;
             let semBadge = '';
-            if (dias < 15) {
+            const devuelto = res.partidas?.length > 0 && res.partidas.every(partidaDevuelta);
+            if (devuelto) {
+                semBadge = '<span class="badge bg-success">Devuelto al almacén</span>';
+            } else if (dias < 15) {
                 semBadge = `<span class="badge-semaforo-verde">🟢 ${dias} día${dias === 1 ? '' : 's'} transcurrido${dias === 1 ? '' : 's'}</span>`;
             } else if (dias <= 30) {
                 semBadge = `<span class="badge-semaforo-amarillo">🟡 ${dias} días transcurridos</span>`;
@@ -513,8 +547,8 @@ function cargarDetallePase(id) {
             $('#det_estatus_badge').html(estBadge);
 
             // Datos de Entrega y Firma
-            $('#det_persona_recibio').text(h.nombre_recibio_salida || 'Aún no entregado');
-            $('#det_fecha_entrega').text(h.fch_usuario_recibe || h.fchregistroactualiza || 'Pendiente');
+            $('#det_persona_recibio').text(h.nombre_recibio_salida || (h.estatus === 'ENTREGADO' ? (h.nombre_usuario_recibe || 'Sin registro') : 'Aún no entregado'));
+            $('#det_fecha_entrega').text(h.estatus === 'ENTREGADO' ? (h.fch_usuario_recibe || 'Sin fecha registrada') : (h.estatus === 'CANCELADO' ? 'Cancelado' : 'Pendiente'));
             $('#det_usuario_recibe').text(h.ccveusuario_recibe || '-');
 
             // Renderizar Firma
@@ -547,7 +581,20 @@ function cargarDetallePase(id) {
                 res.partidas.forEach(function (part, idx) {
                     const cant = parseFloat(part.cantidad) || 0;
                     const ccn = part.ccn ? `<span class="badge bg-secondary">${htmlEncode(part.ccn)}</span>` : '-';
-                    const estPart = (part.estatus == 1) ? '<span class="badge bg-success">Entregada</span>' : '<span class="badge bg-warning text-dark">Pendiente</span>';
+                    // La firma del pase no cierra las partidas pendientes de retorno.
+                    const requiereRetorno = h.estatus === 'ENTREGADO' && String(h.calidad_salida).trim().toUpperCase() !== 'VENTA';
+                    // La venta también usa estatus 1 al firmarse, sin devolución.
+                    const cerrada = Number(part.estatus) === 1;
+                    const fecha = String(part.fecha_retorno || '').trim();
+                    const devuelta = partidaDevuelta(part);
+                    const estado = devuelta ? 'Devuelta' : cerrada ? 'Entregada'
+                        : requiereRetorno ? 'Pendiente de retorno' : 'Pendiente';
+                    const fechaVisible = fecha.replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1');
+                    const nota = String(part.observaciones_recepcion || '').trim();
+                    const recepcion = devuelta
+                        ? '<strong class="text-nowrap">' + htmlEncode(fechaVisible) + '</strong><br>'
+                            + htmlEncode(nota || 'Sin observaciones')
+                        : '&mdash;';
                     tbodyPartidas.append(`
                         <tr>
                             <td class="text-center fw-bold">${part.partida || (idx + 1)}</td>
@@ -557,12 +604,13 @@ function cargarDetallePase(id) {
                             <td class="text-center fw-bold text-primary">${cant}</td>
                             <td class="text-center">${htmlEncode(part.ccveunidad || 'Pz')}</td>
                             <td class="text-muted small">${htmlEncode(part.observaciones || '-')}</td>
-                            <td class="text-center">${estPart}</td>
+                            <td class="text-break" style="white-space: pre-line;">${recepcion}</td>
+                            <td class="text-center"><span class="badge ${cerrada ? 'bg-success' : 'bg-warning text-dark'}">${estado}</span></td>
                         </tr>
                     `);
                 });
             } else {
-                tbodyPartidas.html('<tr><td colspan="8" class="text-center text-muted fst-italic py-3">No hay partidas registradas para este pase.</td></tr>');
+                tbodyPartidas.html('<tr><td colspan="9" class="text-center text-muted fst-italic py-3">No hay partidas registradas para este pase.</td></tr>');
             }
 
             // Adjuntos / Evidencias
@@ -590,7 +638,7 @@ function cargarDetallePase(id) {
                             <div class="attachment-card p-2 bg-white d-flex align-items-center justify-content-between" style="cursor: pointer;" onclick="abrirModalEvidencias(${h.id}, ${idx})">
                                 <div class="d-flex align-items-center overflow-hidden me-2">
                                     <i class="fa-solid ${icon} fs-3 me-2"></i>
-                                    <div class="text-truncate" style="font-size: 0.85rem;">
+                                    <div class="text-truncate" style="font-size: var(--font-body);">
                                         <div class="fw-bold text-dark text-truncate">${htmlEncode(adj.archivo)}</div>
                                         <div>${badgeTipo}</div>
                                     </div>
@@ -1086,12 +1134,7 @@ function enviarRegistroEntregaAjax(paseId, usuarioRecibe, nombreRecibe, firmaBas
                     if (modal) modal.hide();
                 }
 
-                // 2. Si el filtro de estatus estaba en PENDIENTE, cambiar a todos para ver el cambio
-                if ($('#selectFiltroEstatus').val() === 'PENDIENTE') {
-                    $('#selectFiltroEstatus').val('');
-                }
-
-                // 3. Recargar inmediatamente DataTables principal
+                // 2. Recargar inmediatamente DataTables principal
                 if (tablePases) {
                     tablePases.ajax.reload(function (json) {
                         if (json && json.status) {
@@ -1561,10 +1604,10 @@ const VideoPlayerEngine = {
                     <i class="fa-solid fa-triangle-exclamation"></i>
                 </div>
                 <h4 class="fw-bold mb-2 text-white">${htmlEncode(title)}</h4>
-                <p class="text-white-50 mb-3" style="font-size: 0.92rem; line-height: 1.5;">
+                <p class="text-white-50 mb-3" style="font-size: var(--font-body); line-height: 1.5;">
                     ${htmlEncode(message)}
                 </p>
-                <div class="p-3 mb-3 rounded bg-black bg-opacity-50 border border-secondary border-opacity-50 text-start" style="font-size: 0.8rem;">
+                <div class="p-3 mb-3 rounded bg-black bg-opacity-50 border border-secondary border-opacity-50 text-start" style="font-size: var(--font-body);">
                     <div class="mb-1"><strong class="text-secondary">Archivo:</strong> <span class="text-light">${htmlEncode(fileName)}</span></div>
                     <div class="text-truncate mb-1"><strong class="text-secondary">Ruta / URL:</strong> <span class="text-light">${htmlEncode(url)}</span></div>
                     ${code ? `<div><strong class="text-secondary">Código HTML5:</strong> <span class="badge bg-danger text-uppercase">Error de Reproducción ${code}</span></div>` : ''}
@@ -1629,16 +1672,18 @@ function abrirModalEvidencias(paseId, activeIndex = 0) {
                 else if (tipo.includes('vid') || tipo.includes('mp4')) icon = 'fa-file-video text-warning';
 
                 const activeClass = (idx === activeIndex) ? 'active' : '';
-                listaEl.append(`
+                const boton = $(`
                     <button type="button" class="list-group-item list-group-item-action d-flex align-items-center ${activeClass}" 
-                            onclick="mostrarArchivoEnVisor(${JSON.stringify(adj).replace(/"/g, '&quot;')}, this)">
+                            aria-pressed="${idx === activeIndex}">
                         <i class="fa-solid ${icon} fs-4 me-2"></i>
                         <div class="text-truncate">
-                            <div class="fw-bold text-truncate" style="font-size: 0.85rem;">${htmlEncode(adj.archivo)}</div>
-                            <small class="text-muted text-uppercase" style="font-size: 0.72rem;">${tipo}</small>
+                            <div class="fw-bold text-truncate" style="font-size: var(--font-body);">${htmlEncode(adj.archivo)}</div>
+                            <small class="text-muted text-uppercase" style="font-size: var(--font-body);">${htmlEncode(tipo)}</small>
                         </div>
                     </button>
                 `);
+                boton.on("click", () => mostrarArchivoEnVisor(adj, boton[0]));
+                listaEl.append(boton);
             });
 
             // Mostrar modal
@@ -1657,13 +1702,14 @@ function mostrarArchivoEnVisor(adj, btnEl) {
     VideoPlayerEngine.destroy();
 
     if (btnEl) {
-        $('#visorListaArchivos .list-group-item').removeClass('active');
-        $(btnEl).addClass('active');
+        $('#visorListaArchivos .list-group-item').removeClass('active').attr('aria-pressed', 'false');
+        $(btnEl).addClass('active').attr('aria-pressed', 'true');
     }
 
     const container = $('#visorDisplayContainer');
     const infoEl = $('#visorFileInfo');
     container.empty();
+    infoEl.empty();
 
     if (!adj || !adj.url) {
         container.html('<span class="text-muted">Archivo no disponible</span>');
@@ -1674,18 +1720,18 @@ function mostrarArchivoEnVisor(adj, btnEl) {
     const url = adj.url;
     const fileName = adj.archivo || 'Archivo';
 
-    infoEl.html(`<strong>Archivo:</strong> ${htmlEncode(fileName)} | <strong>Tipo:</strong> ${tipo.toUpperCase()}`);
+    infoEl.html(`<strong>Archivo:</strong> ${htmlEncode(fileName)} | <strong>Tipo:</strong> ${htmlEncode(tipo.toUpperCase())}`);
 
     if (tipo.includes('pdf') || fileName.match(/\.pdf$/i)) {
         // Visor de PDF embebido
         container.html(`
             <div class="w-100 h-100 d-flex flex-column" style="height: 100%;">
                 <div class="mb-2 text-end flex-shrink-0">
-                    <a href="${url}" target="_blank" class="btn btn-sm btn-outline-light">
+                    <a href="${url}" target="_blank" rel="noopener" class="btn lfm-btn-action lfm-btn-action--primary">
                         <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Abrir en Nueva Pestaña
                     </a>
                 </div>
-                <iframe src="${url}" class="w-100 flex-grow-1 rounded border-0" style="min-height: 380px; height: 100%;"></iframe>
+                <iframe title="Documento PDF" src="${url}" class="w-100 flex-grow-1 rounded border-0" style="min-height: 380px; height: 100%;"></iframe>
             </div>
         `);
     } else if (tipo.includes('vid') || tipo.includes('mp4') || fileName.match(/\.(mp4|webm|ogg|mov|m4v)$/i)) {
@@ -1701,15 +1747,18 @@ function mostrarArchivoEnVisor(adj, btnEl) {
         container.html(`
             <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center">
                 <div class="flex-grow-1 d-flex align-items-center justify-content-center" style="min-height: 0; max-height: calc(72vh - 90px);">
-                    <img src="${url}" alt="${htmlEncode(fileName)}" class="img-fluid rounded shadow-lg" style="max-height: 460px; max-width: 100%; object-fit: contain;">
+                    <img alt="${htmlEncode(fileName)}" class="img-fluid rounded shadow-lg" style="max-height: 100%; max-width: 100%; object-fit: contain;">
                 </div>
                 <div class="mt-2 flex-shrink-0">
-                    <a href="${url}" target="_blank" class="btn btn-sm btn-outline-light">
+                    <a href="${url}" target="_blank" rel="noopener" class="btn lfm-btn-action lfm-btn-action--primary">
                         <i class="fa-solid fa-expand me-1"></i> Ver Imagen Completa
                     </a>
                 </div>
             </div>
         `);
+        container.find("img").one("error", function () {
+            $(this).replaceWith($("<span>", { role: "status", text: "No se pudo cargar la imagen." }));
+        }).attr("src", url);
     }
 }
 
@@ -1720,11 +1769,12 @@ function mostrarArchivoEnVisor(adj, btnEl) {
 function initReportesTablas() {
     // Tabla Reporte por Cliente
     tableReporteCli = LfmTables.create($('#tableReporteCliente'), {
+        buttons: botonesPases('Pases por cliente'),
         destroy: true,
         processing: true,
         serverSide: false,
         responsive: true,
-        order: [[3, "desc"], [6, "desc"]], // Pendientes desc, promedio desc
+        order: [[4, "desc"], [7, "desc"]], // Pendientes desc, promedio desc
         pageLength: 10,
         language: idioma_espanol, // Idioma ya cargado; el archivo es-ES.json no existe en el portal.
         ajax: {
@@ -1750,6 +1800,7 @@ function initReportesTablas() {
                     return `<span class="badge bg-secondary">${htmlEncode(data)}</span>`;
                 }
             },
+            columnaObservaciones(),
             {
                 data: 'total_pases',
                 className: 'text-center fw-bold text-primary'
@@ -1794,11 +1845,12 @@ function initReportesTablas() {
 
     // Tabla Reporte por Vendedor
     tableReporteVen = LfmTables.create($('#tableReporteVendedor'), {
+        buttons: botonesPases('Pases por vendedor'),
         destroy: true,
         processing: true,
         serverSide: false,
         responsive: true,
-        order: [[3, "desc"], [6, "desc"]], // Pendientes desc, promedio desc
+        order: [[4, "desc"], [7, "desc"]], // Pendientes desc, promedio desc
         pageLength: 10,
         language: idioma_espanol, // Idioma ya cargado; el archivo es-ES.json no existe en el portal.
         ajax: {
@@ -1824,6 +1876,7 @@ function initReportesTablas() {
                     return `<span class="badge bg-secondary">${htmlEncode(data)}</span>`;
                 }
             },
+            columnaObservaciones(),
             {
                 data: 'total_pases',
                 className: 'text-center fw-bold text-primary'

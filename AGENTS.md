@@ -25,13 +25,16 @@ Aplicar el [estándar del menú lateral](.agents/rules/controlesforms.md#menu-la
 ## Escala de la nueva plantilla
 En todos los módulos actuales y nuevos con `.lfm-modulo`, usar MS Reference Sans Serif con Arial y sans-serif como alternativas. Aplicar 11 px y peso 500 a etiquetas de formulario, 12 px a contenido, campos, botones, pestañas, textos de tarjetas, tablas y paginación, y 14 px a títulos y cifras de indicadores. Esta escala prevalece sobre las medidas generales de texto. Conservar iconos, dimensiones funcionales y estados.
 
+## Login
+Aplicar el [diseño estándar del Login](.agents/rules/controlesforms.md#login) en toda actualización de acceso o de sus estilos compartidos. Usar la nueva plantilla con título de 14 px, texto y acciones de 12 px y etiquetas de 11 px con peso 500. Preservar Recordarme y el flujo de sesión.
+
 ## Labels estándar — módulos actuales y nuevos
-Todos los módulos existentes y nuevos, incluido Login, deben aplicar el [estándar común de labels](.agents/rules/controlesforms.md#labels-estandar): familia de la vista, tamaño `13px`, peso `600`, interlineado `1.5` y color `#008DAF` en claro o `#58C6DE` en oscuro.
+Todos los módulos existentes y nuevos, incluido Login, deben aplicar el [estándar común de labels](.agents/rules/controlesforms.md#labels-estandar): familia de la vista, tamaño `13px` y peso `600` fuera de la plantilla, `11px` y peso `500` dentro de ella, interlineado `1.5` y color `#008DAF` en claro o `#58C6DE` en oscuro.
 Reutilizar `Assets/app/css/form-labels.css`, cargado por `Template/font_family.php`, para formularios, filtros, tablas, modales y controles dinámicos, también cuando el label no tenga clases. Preservar asociaciones `for/id`, validaciones, estados, funcionamiento de checkboxes/radios e iconos. Mantener las excepciones semánticas de botones y avisos de error indicadas en la regla; no crear variantes por módulo salvo instrucción explícita del usuario.
 
 ## Campos estándar — módulos actuales y nuevos
 Todos los módulos actuales y nuevos, incluido Login, deben aplicar el [estándar común de input, textarea y select](.agents/rules/controlesforms.md#campos-estandar), también en filtros, modales y controles dinámicos. El fondo normal es blanco `#FFFFFF` en ambos temas, con texto oscuro legible, borde neutro y sin sombra. Solo al recibir el foco se aplica borde azul claro `#80BDFF` con sombra azul suave; al perderlo se recupera el borde neutro y se elimina la sombra. Select2 usa el mismo acabado al enfocar o abrir la selección. Mantener los colores semánticos de validación y los estados readonly/disabled.
-Los campos de una línea conservan altura `38px`, fuente de la vista de `14px`, peso `400`, interlineado `20px`, padding `8px 12px`, borde de `1px` y radio de `5px`. Los textarea y selects múltiples/de lista conservan su contenido multilínea y altura mínima `96px`.
+Los campos de una línea conservan altura `38px`, fuente de la vista de `14px` fuera de la plantilla y `12px` dentro de ella, peso `400`, interlineado `20px`, padding `8px 12px`, borde de `1px` y radio de `5px`. Los textarea y selects múltiples/de lista conservan su contenido multilínea y altura mínima `96px`.
 Reutilizar `Assets/app/css/form-controls.css`, sus variables `--lfm-control-*` y la carga de `Template/font_family.php`. Mantener Select2, foco, validación, claro/oscuro, readonly/disabled, campos ocultos y controles nativos especiales conforme a la regla. No crear variantes por módulo ni modificar valores, restricciones, máscaras, eventos o contratos por homologar presentación, salvo instrucción explícita del usuario.
 
 ## DataTables — diseño aprobado

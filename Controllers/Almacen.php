@@ -895,12 +895,8 @@ class Almacen extends Controllers
             // JS de la página
             $data['page_functions_js'] = !empty($menu['js']) ? $menu['js'] : 'almacen_pases_salida.js';
 
-            // Catálogos para filtros
+            // Usuarios del modal de entrega
             $almacenModel = new AlmacenModel();
-            $data['almacenes']  = $almacenModel->getAlmacenes();
-            $data['clientes']   = $almacenModel->getClientesPases();
-            $data['vendedores'] = $almacenModel->getVendedoresPases();
-            $data['motivos']    = $almacenModel->getMotivosPases();
             $data['usuarios_sistema'] = $almacenModel->getUsuariosSistema();
 
             // Call Vista

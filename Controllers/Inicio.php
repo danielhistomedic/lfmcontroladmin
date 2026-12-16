@@ -17,14 +17,16 @@ class Inicio extends Controllers
     public function __construct()
     {
 
-        parent::__construct();
+
 
         /*-------------------------------------------
         // [ Validación de Sesion ]*/
         $this->session = new Session;
         if (!$this->session->getStatus()) {
             $this->session->redirect('login');
+            exit;
         }
+        parent::__construct();
     }
 
     /**
@@ -46,7 +48,16 @@ class Inicio extends Controllers
             [ Validación de Permisos ]*/
             $arrPermisos = getPermisosGlobal();
             if (empty($arrPermisos)) {
-                $this->session->redirect('login');
+                // Login devuelve a Inicio si ya hay sesion. Evitar un ciclo sin conceder acceso.
+                http_response_code(503);
+                header('Cache-Control: no-store');
+                header('Content-Type: text/html; charset=UTF-8');
+                $base = htmlspecialchars(base_url(), ENT_QUOTES, 'UTF-8');
+                $token = htmlspecialchars($this->session->getCsrfToken('logout'), ENT_QUOTES, 'UTF-8');
+                echo '<p>No se pudieron cargar los permisos. Si el problema persiste, contacte al administrador.</p>'
+                    . '<a href="' . $base . '/inicio">Reintentar</a>'
+                    . '<form method="post" action="' . $base . '/logout"><input type="hidden" name="token" value="'
+                    . $token . '"><button type="submit">Cerrar sesi&oacute;n</button></form>';
                 return;
             }
 
@@ -94,6 +105,8 @@ class Inicio extends Controllers
             $this->views->getView($this, "inicio", $data);
         } catch (\Throwable $th) {
             getLoggerSystem()->error(getMensajeError($th));
+            http_response_code(503);
+            echo '<p>No se pudo cargar Inicio. Recargue la p&aacute;gina para reintentar.</p>';
         }
     }
 }

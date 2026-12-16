@@ -23,7 +23,15 @@ class Seguimiento extends Controllers
         // [ Validación de Sesion antes de cargar modelos ]*/
         $this->session = new Session;
         if (!$this->session->getStatus()) {
-            $this->session->redirect('inicio');
+            // Una llamada AJAX necesita un estado distinguible, no el HTML de Login.
+            if (strcasecmp($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') === 0) {
+                http_response_code(401);
+                header('Content-Type: application/json; charset=UTF-8');
+                header('Cache-Control: no-store');
+                header('X-LFM-Session: expired');
+                exit(json_encode(['respuesta' => 'error', 'codigo' => 'SESSION_REQUIRED']));
+            }
+            $this->session->redirect('login');
             exit; // La redirección no detiene el despacho del endpoint por sí sola.
         }
         parent::__construct();
@@ -1821,7 +1829,9 @@ class Seguimiento extends Controllers
 
             /*-------------------------------------------
             [ Consulta el Modelo ]*/
-            $model = new SeguimientoModel();
+            // Ya se valido el alcance. Estas consultas no escriben en la sesion.
+            if (session_status() === PHP_SESSION_ACTIVE) { session_write_close(); }
+            $model = $this->model;
             $arrData = $model->selectPartidasPendientesCotizar(
                 $fecha_ini,
                 $fecha_fin,
@@ -1879,6 +1889,7 @@ class Seguimiento extends Controllers
             die();
         } catch (\Throwable $th) {
             getLoggerSystem()->error(getMensajeError($th));
+            http_response_code(500);
             echo json_encode(array(), JSON_UNESCAPED_UNICODE);
             die();
         }
@@ -1935,7 +1946,9 @@ class Seguimiento extends Controllers
                 $ccveusuario_vendedor = strClean($this->session->get('ccveusuario') ?? '');
             }
 
-            $model = new SeguimientoModel();
+            // Ya se valido el alcance. Estas consultas no escriben en la sesion.
+            if (session_status() === PHP_SESSION_ACTIVE) { session_write_close(); }
+            $model = $this->model;
             $kpis = $model->getKPIsPartidasPendientesCotizar(
                 $fecha_ini,
                 $fecha_fin,
@@ -1990,7 +2003,9 @@ class Seguimiento extends Controllers
                 $ccveusuario_vendedor = strClean($this->session->get('ccveusuario') ?? '');
             }
 
-            $model = new SeguimientoModel();
+            // Ya se valido el alcance. Estas consultas no escriben en la sesion.
+            if (session_status() === PHP_SESSION_ACTIVE) { session_write_close(); }
+            $model = $this->model;
             $proveedores = $model->getProveedoresConPendientesCotizar();
             $proyectos   = $model->getProyectosConPendientesCotizar($ccveusuario_vendedor);
 
@@ -2040,7 +2055,9 @@ class Seguimiento extends Controllers
                 die(json_encode(getResponse('ID de cotización no válido', 'error'), JSON_UNESCAPED_UNICODE));
             }
 
-            $model = new SeguimientoModel();
+            // Ya se valido el alcance. Estas consultas no escriben en la sesion.
+            if (session_status() === PHP_SESSION_ACTIVE) { session_write_close(); }
+            $model = $this->model;
             $detalle = $model->getDetalleSolicitudCotizacionCompleta($cotizacion_id);
 
             if (empty($detalle['cabecera'])) {

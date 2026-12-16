@@ -1,5 +1,5 @@
 <!doctype html>
-<html class="fixed">
+<html lang="es">
 
 <head>
 
@@ -18,7 +18,7 @@
     <title><?= $data['title']; ?></title>
 
     <!-- Mobile Metas -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
 
     <!-- Web Fonts  -->
@@ -51,27 +51,22 @@
     <script src="<?= assets(); ?>/vendor/modernizr/modernizr.js"></script>
 
     <?php require_once __DIR__ . '/../../Template/font_family.php'; ?>
+    <link rel="stylesheet" href="<?= assets(); ?>/app/css/lfm-modulo.css?v=<?= filemtime(__DIR__ . '/../../Assets/app/css/lfm-modulo.css'); ?>">
+    <link rel="stylesheet" href="<?= assets(); ?>/app/css/login.css?v=<?= filemtime(__DIR__ . '/../../Assets/app/css/login.css'); ?>">
 </head>
 
 <body class="login-img">
 
     <?php require_once("Template/loading.php"); ?>
 
-    <!-- start: page -->
-    <section class="body-sign">
-        <div class="center-sign">
-
-            <div class="panel card-sign position-relative">
-
-                <a href="javascript:void(0)" class="logo float-start" style="position: absolute; top: -30px;">
-                    <img src="<?= assets(); ?>/img/logo_ini.png" width="auto" height="100" alt="Logo" />
-                </a>
-
-                <div class="card-title-sign mt-3 mb-0 text-end">
-                    <h2 class="title text-uppercase font-weight-bold m-0"><i class="bx bx-user-circle me-1 text-6 position-relative top-5"></i> Iniciar Sesión</h2>
-                </div>
-                <div class="card-body loading-form-showing">
-
+    <main class="content-body lfm-modulo lfm-login" aria-labelledby="login-title">
+        <div class="login-shell">
+            <section class="lfm-panel">
+                <header class="login-header">
+                    <img src="<?= assets(); ?>/img/logo_ini.png" height="76" alt="LFM Control de Fluidos">
+                    <h1 id="login-title">Iniciar sesi&oacute;n</h1>
+                </header>
+                <div class="login-fields loading-form-showing">
                     <div class="loading-form">
                         <div class="bounce-loader">
                             <div class="bounce1"></div>
@@ -80,68 +75,45 @@
                         </div>
                     </div>
 
-                    <form id="form" class="row needs-validation mb-2" action="<?= base_url(); ?>/Login/validaAcceso" method="post" novalidate="">
+                    <form id="form" class="needs-validation" action="<?= base_url(); ?>/Login/validaAcceso" method="post" novalidate="">
 
-                        <div class="form-group mb-3">
+                        <div class="form-group pt-0 mb-0">
                             <label for="email">Usuario</label>
                             <div class="input-group">
-                                <input id="email" name="email" type="email" class="form-control " autocomplete="username" maxlength="45" value="<?= htmlspecialchars(is_string($_GET['usuario'] ?? null) ? $_GET['usuario'] : '', ENT_QUOTES, 'UTF-8'); ?>" required />
+                                <input id="email" name="email" type="email" class="form-control" autocomplete="username" maxlength="45" value="<?= htmlspecialchars(is_string($_GET['usuario'] ?? null) ? $_GET['usuario'] : '', ENT_QUOTES, 'UTF-8'); ?>" required />
                                 <span class="input-group-text">
                                     <i class="bx bx-user text-4"></i>
                                 </span>
-                                <div class="invalid-feedback">Ingrese usuario correctamente.</div>
                             </div>
+                            <div class="invalid-feedback">Ingrese usuario correctamente.</div>
                         </div>
 
-                        <div class="form-group mb-3">
+                        <div class="form-group pt-0 mb-0">
                             <label for="pass">Contraseña</label>
                             <div class="input-group position-relative">
-                                <input id="pass" name="pass" type="password" class="form-control " autocomplete="current-password" required />
+                                <input id="pass" name="pass" type="password" class="form-control" autocomplete="current-password" required />
                                 <input type="hidden" name="token" value="<?= htmlspecialchars($data['token'], ENT_QUOTES, 'UTF-8'); ?>">
-                                <div class="show-hide-login"><span class="show"> </span></div>
+                                <button type="button" class="show-hide-login" aria-controls="pass" aria-label="Mostrar contrase&ntilde;a" hidden>Mostrar</button>
                                 <span class="input-group-text">
                                     <i class="bx bx-lock text-4"></i>
                                 </span>
-                                <div class="invalid-feedback">Debe indicar contraseña.</div>
                             </div>
+                            <div class="invalid-feedback">Debe indicar contraseña.</div>
                         </div>
 
-                        <div class="form-group col-12 pt-0 ">
-                            <div class="row ">
-                                <div class="col-8 mt-2">
-                                    <div class="checkbox-custom checkbox-default">
-                                        <input id="recordarme" name="recordarme" type="checkbox" value="1" />
-                                        <label for="recordarme">Recordarme</label>
-                                    </div>
-                                </div>
-                                <div class="col-sm-4 text-end">
-                                    <button type="submit" class="btn btn-primary mt-2 hvr-float-shadow">Ingresar</button>
-                                </div>
+                        <div class="login-actions">
+                            <div class="checkbox-custom checkbox-default">
+                                <input id="recordarme" name="recordarme" type="checkbox" value="1" />
+                                <label for="recordarme">Recordarme</label>
                             </div>
-
+                            <button type="submit" class="btn btn-primary lfm-btn-action lfm-btn-action--primary">Ingresar</button>
                         </div>
-
-
-
-                        <!-- <span class="mt-3 mb-3 line-thru text-center text-uppercase">
-                            <span>or</span>
-                        </span> -->
-
-                        <!-- <div class="mb-1 text-center">
-                            <a class="btn btn-facebook mb-3 ms-1 me-1" href="#">Connect with <i class="fab fa-facebook-f"></i></a>
-                            <a class="btn btn-twitter mb-3 ms-1 me-1" href="#">Connect with <i class="fab fa-twitter"></i></a>
-                        </div> -->
-
-                        <!-- <p class="text-center mt-3">¿Aún no tienes cuenta? <a href="<?= base_url(); ?>/registro"> ¡Registrarse!</a></p> -->
-
                     </form>
                 </div>
-            </div>
-
-            <p class="text-center text-muted mt-3 mb-3">LFM Control de Fluidos&copy;2024. Todos los derechos reservados.</p>
+            </section>
+            <p class="login-copyright">LFM Control de Fluidos &copy; 2024. Todos los derechos reservados.</p>
         </div>
-    </section>
-    <!-- end: page -->
+    </main>
 
     <!-- Modals -->
     <?php require_once("Template/Modals/modalAlertas.php"); ?>

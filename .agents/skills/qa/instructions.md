@@ -30,3 +30,5 @@ Medir en navegador los tres tamaños y verificar que solo haya un paginador por 
 En las DataTables de la nueva plantilla, aplicar el [estándar de Ver Detalle](../../rules/datatables.md#ver-detalle). Comprobar 28 px de altura mínima, 12 px y peso 400 tras paginar o filtrar. Revisar reposo, hover y foco de teclado en ambos temas, apertura del registro correcto y visibilidad según permisos.
 
 Al trabajar con navegación, aplicar el [estándar del menú lateral](../../rules/controlesforms.md#menu-lateral) en todos los módulos actuales y nuevos. Verificar en navegador la fuente efectiva, los tamaños 14/12/11 px y los pesos 600/400/400 del título, enlaces y versión. Probar nombres largos, iconos, opción activa, expansión y colapso en escritorio y móvil, en ambos temas.
+
+Al modificar el acceso o sus estilos compartidos, aplicar el [estándar del Login](../../rules/controlesforms.md#login). Probar ambos temas, escritorio y móvil, teclado, foco, validaciones, Mostrar/Ocultar, Recordarme marcado y desmarcado, doble envío y recuperación ante errores.

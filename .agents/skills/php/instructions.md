@@ -32,3 +32,5 @@ En la nueva plantilla, seguir [DataTables de Proyecto de Venta](../../rules/data
 En las DataTables de la nueva plantilla, aplicar el [estándar de Ver Detalle](../../rules/datatables.md#ver-detalle). Conservar el tipo de control, el nombre accesible, los atributos de la fila y el permiso de lectura al renderizar la acción compacta.
 
 Al trabajar con navegación, aplicar el [estándar del menú lateral](../../rules/controlesforms.md#menu-lateral) en todos los módulos actuales y nuevos. Reutilizar Template/aside.php y la carga común de estilos. Conservar las condiciones de acceso y las rutas.
+
+Al modificar el acceso o sus estilos compartidos, aplicar el [estándar del Login](../../rules/controlesforms.md#login). Preservar los identificadores, el POST, el CSRF, el autocompletado y el contrato de respuesta al modificar la vista.

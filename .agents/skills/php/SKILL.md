@@ -15,3 +15,5 @@ Aplicar la [escala de 11, 12 y 14 px](../../rules/controlesforms.md#tipografia-e
 En las DataTables de la nueva plantilla, aplicar el [estándar de Ver Detalle](../../rules/datatables.md#ver-detalle).
 
 Al trabajar con navegación, aplicar el [estándar del menú lateral](../../rules/controlesforms.md#menu-lateral) en todos los módulos actuales y nuevos.
+
+Al modificar el acceso o sus estilos compartidos, aplicar el [estándar del Login](../../rules/controlesforms.md#login).

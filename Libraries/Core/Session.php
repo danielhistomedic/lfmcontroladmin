@@ -123,6 +123,8 @@ class Session
         $this->add('usuario_id', (int)$profile['id']);
         $this->add('nombre', trim(implode(' ', [$profile['nombre'], $profile['paterno'] ?? '', $profile['materno'] ?? ''])));
         $this->add('nombre_solo', $profile['nombre']);
+        // El plazo original del dispositivo no se renueva al recuperar la sesion PHP.
+        $this->add('remember_until', $remember ? $this->cookie_expiration_time : null);
         $this->add('recordarme', $remember ? 1 : 0);
         $this->add('remember_selector', $remember ? $this->cookieParts()[0] : null);
     }
@@ -176,7 +178,16 @@ class Session
     /** Sesión actual o recuperación persistente; $inicio=true solo consulta la sesión. */
     public function getStatus($inicio = false): bool
     {
-        if ((int)$this->get('usuario_id') > 0 && !empty($this->get('email'))) { return true; }
+        if ((int)$this->get('usuario_id') > 0 && !empty($this->get('email'))) {
+            if (!$this->get('recordarme')) { return true; }
+            // Las sesiones anteriores sin fecha deben volver a validar el token.
+            [$selector] = $this->cookieParts();
+            if ($selector !== '' && $selector === $this->get('remember_selector')
+                && (int)$this->get('remember_until') > time()) { return true; }
+            foreach (array_keys($_SESSION) as $key) {
+                if (str_starts_with((string)$key, PREFIJO_SESSION)) { unset($_SESSION[$key]); }
+            }
+        }
         if ($inicio || self::$rememberAttempted) { return false; }
         self::$rememberAttempted = true;
         [$selector, $validator] = $this->cookieParts();
@@ -206,6 +217,11 @@ class Session
                 return false;
             }
             $profile = $this->loadLoginProfile($user);
+            $this->cookie_expiration_time = (int)$token['expires_at'];
+            if ($this->cookie_expiration_time <= time()) {
+                $this->forgetInvalidCookie();
+                return false;
+            }
             $this->establishLogin($profile, true);
             return true;
         } catch (UnexpectedValueException $error) {

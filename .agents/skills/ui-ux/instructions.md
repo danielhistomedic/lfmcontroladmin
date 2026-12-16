@@ -23,3 +23,5 @@ En la nueva plantilla, seguir [DataTables de Proyecto de Venta](../../rules/data
 En las DataTables de la nueva plantilla, aplicar el [estándar de Ver Detalle](../../rules/datatables.md#ver-detalle). Usar 28 px de altura mínima y texto de 12 px con peso 400. Mantener fondo transparente, borde suave y foco visible en ambos temas.
 
 Al trabajar con navegación, aplicar el [estándar del menú lateral](../../rules/controlesforms.md#menu-lateral) en todos los módulos actuales y nuevos. Usar MS Reference Sans Serif en el título de 14 px, las opciones y submenús de 12 px y la versión de 11 px. Permitir que los nombres largos ocupen varias líneas.
+
+Al modificar el acceso o sus estilos compartidos, aplicar el [estándar del Login](../../rules/controlesforms.md#login). Conservar panel, marca, contraste, escala de 11, 12 y 14 px, foco y distribución adaptable del formulario.

@@ -24,6 +24,23 @@ var xhrCargarKPIs = null;
 /* =========================================================
  * DOCUMENT READY
  * ========================================================= */
+// Un aviso por recurso. Conservar el contenido previo y nunca reenviar cambios.
+function avisoPartidas(recurso, xhr, status) {
+    if (status === 'abort' || xhr?.status === 401 && xhr.responseJSON?.codigo === 'SESSION_REQUIRED') return;
+    const id = 'ppc-error-' + recurso;
+    const message = status === 'timeout' ? 'Se agot\u00f3 el tiempo de espera' : 'No se pudo completar la consulta';
+    $('#' + id).remove();
+    $('<div class="alert alert-warning" role="alert">').attr('id', id)
+        .text(message + ' (' + recurso + '). Los datos pueden estar incompletos. ')
+        .append($('<button type="button" class="btn btn-sm btn-outline-secondary">Reintentar</button>')
+            .on('click', function () {
+                if (recurso === 'inicio') return window.location.reload();
+                if (recurso === 'filtros') return fntCargarSelectFiltros();
+                fntCargarTabla();
+                fntCargarKPIs();
+            })).insertBefore('#panel_filtros');
+}
+
 $(document).ready(function () {
 
     // Establece rango de fecha por defecto (año en curso)
@@ -45,15 +62,16 @@ $(document).ready(function () {
         });
     }
 
-    // Inicializa tabla
-    fntInicializarTabla();
-
-    // Carga selects dinámicos para filtros
-    fntCargarSelectFiltros();
-
-    // Carga tabla con filtros iniciales al arrancar
-    fntCargarTabla();
-    fntCargarKPIs();
+    try {
+        fntInicializarTabla();
+        fntCargarSelectFiltros();
+        fntCargarTabla();
+        fntCargarKPIs();
+    } catch (error) {
+        $('.ppc-page .lfm-contenido').removeClass('loading-panel-showing');
+        avisoPartidas('inicio');
+        return;
+    }
 
     // Evento Filtrar
     $('#btnFiltrar').on('click', function () {
@@ -300,7 +318,7 @@ function fntInicializarTabla() {
         if (typeof menu !== 'undefined' && typeof validaPermisoExportar === 'function') {
             validaPermisoExportar(menu);
         }
-        $('.loading-panel-showing').removeClass('loading-panel-showing');
+        $('.ppc-page .lfm-contenido').removeClass('loading-panel-showing');
     });
 
     /*-------------------------------------------
@@ -331,9 +349,10 @@ function fntCargarTabla() {
     }
 
     // Muestra loading
-    $('.loading-panel-showing').addClass('loading-panel-showing');
+    $('.ppc-page .lfm-contenido').addClass('loading-panel-showing');
 
     xhrCargarTabla = $.ajax({
+        timeout: 30000,
         type: 'POST',
         url: base_url + '/seguimiento/getPartidasPendientesCotizarDatatable',
         data: {
@@ -347,7 +366,9 @@ function fntCargarTabla() {
         },
         dataType: 'json',
         success: function (data) {
-            if (tablePartidas !== null && Array.isArray(data)) {
+            try {
+                if (!tablePartidas || !Array.isArray(data)) return avisoPartidas('partidas');
+                $('#ppc-error-partidas').remove();
                 // Limpia e inserta inmediatamente antes de dibujar
                 tablePartidas.clear().rows.add(data).draw();
                 tablePartidas.columns.adjust().draw();
@@ -356,15 +377,17 @@ function fntCargarTabla() {
                         tablePartidas.columns.adjust().draw();
                     }
                 }, 150);
+            } catch (error) {
+                avisoPartidas('partidas');
             }
         },
         error: function (xhr, status, error) {
             if (status !== 'abort') {
-                console.error('Error al cargar tabla de partidas pendientes:', error);
+                avisoPartidas('partidas', xhr, status);
             }
         },
         complete: function () {
-            $('.loading-panel-showing').removeClass('loading-panel-showing');
+            $('.ppc-page .lfm-contenido').removeClass('loading-panel-showing');
         }
     });
 }
@@ -388,6 +411,7 @@ function fntCargarKPIs() {
     }
 
     xhrCargarKPIs = $.ajax({
+        timeout: 30000,
         type: 'POST',
         url: base_url + '/seguimiento/getPartidasPendientesKPIs',
         data: {
@@ -401,7 +425,9 @@ function fntCargarKPIs() {
         },
         dataType: 'json',
         success: function (res) {
-            if (res && res.respuesta === 'ok' && res.data) {
+            if (!res || res.respuesta !== 'ok' || !res.data) return avisoPartidas('indicadores');
+            $('#ppc-error-indicadores').remove();
+            {
                 var k = res.data;
                 $('#kpi_total_partidas').text(k.total_partidas_pendientes || 0);
                 $('#kpi_total_proveedores').text(k.total_proveedores || 0);
@@ -415,7 +441,7 @@ function fntCargarKPIs() {
         },
         error: function (xhr, status, error) {
             if (status !== 'abort') {
-                console.error('Error al cargar KPIs:', error);
+                avisoPartidas('indicadores', xhr, status);
             }
         }
     });
@@ -427,11 +453,14 @@ function fntCargarKPIs() {
 function fntCargarSelectFiltros() {
 
     $.ajax({
+        timeout: 30000,
         type: 'POST',
         url: base_url + '/seguimiento/getFiltrosPendientesCotizar',
         dataType: 'json',
         success: function (res) {
-            if (res && res.respuesta === 'ok') {
+            if (!res || res.respuesta !== 'ok') return avisoPartidas('filtros');
+            $('#ppc-error-filtros').remove();
+            {
 
                 // Llenar select de proveedores
                 var htmlProv = '<option value="">Todos los proveedores</option>';
@@ -463,7 +492,7 @@ function fntCargarSelectFiltros() {
             }
         },
         error: function (xhr, status, error) {
-            console.error('Error al cargar catálogos de filtro:', error);
+            avisoPartidas('filtros', xhr, status);
         }
     });
 }
@@ -480,15 +509,16 @@ function fntVerDetalleSolicitud(cotizacionId) {
 
     if (!cotizacionId || cotizacionId <= 0) return;
 
-    $('.loading-panel-showing').addClass('loading-panel-showing');
+    $('.ppc-page .lfm-contenido').addClass('loading-panel-showing');
 
     $.ajax({
+        timeout: 30000,
         type: 'POST',
         url: base_url + '/seguimiento/getDetalleSolicitudModal',
         data: { cotizacion_id: cotizacionId },
         dataType: 'json',
         success: function (res) {
-            $('.loading-panel-showing').removeClass('loading-panel-showing');
+            $('.ppc-page .lfm-contenido').removeClass('loading-panel-showing');
 
             if (res && res.respuesta === 'ok' && res.data) {
                 var cab = res.data.cabecera;
@@ -607,8 +637,8 @@ function fntVerDetalleSolicitud(cotizacionId) {
             }
         },
         error: function (xhr, status, error) {
-            $('.loading-panel-showing').removeClass('loading-panel-showing');
-            console.error('Error al consultar detalle de solicitud:', error);
+            $('.ppc-page .lfm-contenido').removeClass('loading-panel-showing');
+            if (xhr.status === 401 && xhr.responseJSON?.codigo === 'SESSION_REQUIRED') return;
             if (typeof Swal !== 'undefined') {
                 Swal.fire('Error', 'No fue posible consultar el detalle de la solicitud', 'error');
             } else {

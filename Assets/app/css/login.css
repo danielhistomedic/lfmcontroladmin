@@ -1,0 +1,40 @@
+/* Acceso independiente, sin los margenes del menu lateral del portal. */
+body.login-img { margin: 0; background-position: center; }
+body.login-img .content-body.lfm-login {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 24px 16px;
+    background: transparent;
+    font-family: var(--font-family-base);
+}
+.lfm-login .login-shell { width: min(100%, 440px); min-width: 0; }
+.lfm-login .lfm-panel { padding: 0; overflow: hidden; box-shadow: 0 12px 36px rgb(0 15 33 / 25%); }
+.login-header, .login-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.login-header { padding: 8px 24px; background: #142940; border-bottom: 3px solid #00809f; }
+.login-header h1 { margin: 0; font-size: 14px; line-height: 1.4; font-weight: 700; letter-spacing: normal; color: white; }
+.login-fields { padding: clamp(16px, 5vw, 26px); }
+.login-fields form { display: grid; gap: 18px; }
+.login-fields .form-group { min-width: 0; }
+.login-fields .input-group-text { display: grid; place-items: center; width: 44px; }
+.login-fields button.show-hide-login {
+    background: transparent; color: #006b85; border: 0; padding: 2px;
+    font-size: 12px; line-height: 20px;
+}
+.login-fields button.show-hide-login:focus-visible { outline: 2px solid #006b85; }
+.login-fields .login-actions { border-top: 1px solid var(--lfm-borde); padding-top: 16px; }
+.login-actions .checkbox-custom { margin: 0; }
+.login-actions .lfm-btn-action { min-width: 108px; }
+.login-copyright { margin: 14px 0 0; text-align: center; color: white; text-shadow: 0 1px 4px #000; }
+@media (max-width: 360px) {
+    .login-actions .lfm-btn-action { width: 100%; }
+    .login-header { padding-inline: 16px; }
+}
+
+/* El aviso no desplaza el boton Mostrar dentro del campo. */
+.login-fields .was-validated .input-group:has(input:invalid) + .invalid-feedback { display: block; }
+.lfm-login .checkbox-custom input:focus-visible + label::before { outline: 2px solid #80bdff; outline-offset: 2px; }
+html.dark .lfm-login .checkbox-custom label::before { border-color: #9cb4ca; }
+.lfm-login .login-copyright { margin: 12px 0 0; padding: 4px 8px; background: rgb(10 26 44 / 78%); border-radius: 6px; }
