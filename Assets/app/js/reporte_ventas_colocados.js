@@ -45,6 +45,10 @@ document.addEventListener('DOMContentLoaded', function () {
             card.className = 'colocados-total';
             const currency = document.createElement('span');
             currency.textContent = row.moneda;
+            const icon = document.createElement('i');
+            icon.className = 'lfm-kpi-icono fa-solid fa-coins';
+            icon.setAttribute('aria-hidden', 'true');
+            currency.appendChild(icon);
             const value = document.createElement('strong');
             value.textContent = displayAmount(row.total);
             const count = document.createElement('small');

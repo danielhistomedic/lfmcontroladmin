@@ -40,3 +40,12 @@
     font-size: 11px;
     font-weight: 400;
 }
+/* Cifras KPI de todos los módulos, según Proyecto de Venta. */
+:root { --lfm-kpi-valor: 18px; }
+html body :is(.lfm-kpi-valor, .executive-kpi-value, .kpi-card .text-amount,
+    .ventas-kpi .ventas-valor, #declinados-resumen-total, #declinados-resumen-vendedores) {
+    font-size: var(--lfm-kpi-valor) !important;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}

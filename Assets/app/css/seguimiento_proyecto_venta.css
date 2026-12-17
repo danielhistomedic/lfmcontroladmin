@@ -113,7 +113,7 @@ table.lfm-datatable.fixedHeader-locked .pv-col-estatus {
 .proyecto-venta-page #pv_panel_kpis .executive-kpi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
 .proyecto-venta-page #pv_panel_kpis .executive-kpi-top h4 { margin: 0; font-family: var(--font-family-report); color: var(--pv-text); font-size: var(--font-body); font-weight: var(--font-weight-semibold); line-height: var(--line-height-heading); }
 .proyecto-venta-page #pv_panel_kpis .executive-kpi-top > i { display: flex; justify-content: center; align-items: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 8px; background: var(--pv-surface); color: var(--exec-tone); font-size: 16px; }
-.proyecto-venta-page #pv_panel_kpis .executive-kpi-value { color: var(--exec-tone); font-size: 18px; font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); margin: .625rem 0 .5rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.proyecto-venta-page #pv_panel_kpis .executive-kpi-value { color: var(--exec-tone); font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); margin: .625rem 0 .5rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .proyecto-venta-page #pv_panel_kpis .executive-kpi-caption { margin-top: auto; color: var(--pv-muted); font-size: var(--font-small); line-height: var(--line-height-normal); }
 .proyecto-venta-page #pv_panel_kpis .executive-footnote { color: var(--pv-muted); font-size: var(--font-small); line-height: var(--line-height-normal); }
 html.dark .proyecto-venta-page #pv_panel_kpis .executive-kpi-open { --exec-tone: #9ad7f4; --exec-surface: #203448; }

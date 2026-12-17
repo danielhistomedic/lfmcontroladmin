@@ -10,26 +10,15 @@ document.addEventListener("DOMContentLoaded", function () {
     // Inicializar DataTable al cargar la página
     initDataTableReservados();
 
-    // Evento clic en aplicar filtros
-    const btnAplicar = document.getElementById('btnAplicarFiltros');
-    if (btnAplicar) {
-        btnAplicar.addEventListener('click', function (e) {
-            e.preventDefault();
-            ejecutarBusqueda();
-        });
-    }
+    document.getElementById('formFiltrosReservados').addEventListener('submit', event => {
+        event.preventDefault();
+        ejecutarBusqueda();
+    });
 
     // Evento cambio en selects de filtro superior
     const selectCliente = document.getElementById('selectFiltroCliente');
     if (selectCliente) {
         selectCliente.addEventListener('change', function () {
-            ejecutarBusqueda();
-        });
-    }
-
-    const selectAlmacen = document.getElementById('selectFiltroAlmacen');
-    if (selectAlmacen) {
-        selectAlmacen.addEventListener('change', function () {
             ejecutarBusqueda();
         });
     }
@@ -66,14 +55,7 @@ function ejecutarBusqueda() {
  * Resetea los filtros superiores
  */
 function limpiarFiltros() {
-    const selCli = document.getElementById('selectFiltroCliente');
-    const selAlm = document.getElementById('selectFiltroAlmacen');
-    const selAnt = document.getElementById('selectFiltroAntiguedad');
-
-    if (selCli) selCli.value = '';
-    if (selAlm) selAlm.value = '';
-    if (selAnt) selAnt.value = '';
-
+    document.getElementById('formFiltrosReservados').reset();
     ejecutarBusqueda();
 }
 
@@ -106,11 +88,10 @@ function initDataTableReservados() {
             type: 'POST',
             data: function (d) {
                 const cli = document.getElementById('selectFiltroCliente');
-                const alm = document.getElementById('selectFiltroAlmacen');
                 const ant = document.getElementById('selectFiltroAntiguedad');
 
                 d.cliente_id = cli ? cli.value : '';
-                d.almacen = alm ? alm.value : '';
+                d.busqueda = document.getElementById('txtBusquedaReservas').value.trim();
                 d.antiguedad = ant ? ant.value : '';
             },
             dataSrc: function (json) {
@@ -136,7 +117,7 @@ function initDataTableReservados() {
                         return `
                             <div class="position-relative d-inline-block">
                                 <img src="${firstImg}" class="product-img-thumb" title="Ver foto" onclick="abrirModalFotos('${jsonFotos}', '${descEscaped}')">
-                                ${count > 1 ? `<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">+${count - 1}</span>` : ''}
+                                ${count > 1 ? `<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">+${count - 1}</span>` : ''}
                             </div>
                         `;
                     } else {
@@ -182,7 +163,7 @@ function initDataTableReservados() {
             },
             {
                 data: 'fecha_registro',
-                className: 'text-center text-muted font-mono',
+                className: 'text-center text-muted',
                 render: function (data) {
                     return `<small class="fw-semibold">${data}</small>`;
                 }
@@ -193,7 +174,7 @@ function initDataTableReservados() {
                 render: function (data, type, row) {
                     const cant = parseFloat(data) || 0;
                     const u = row.unidad_medida || 'pza';
-                    return `<span class="badge bg-primary fs-6 px-3 py-1">${cant} <small class="fw-normal">${u}</small></span>`;
+                    return `<span class="badge bg-primary px-3 py-1">${cant} <small class="fw-normal">${u}</small></span>`;
                 }
             },
             { data: 'clave', className: 'fw-bold text-dark' },
@@ -250,6 +231,7 @@ function initDataTableReservados() {
         ],
         language: idioma_espanol,
         initComplete: function () {
+            if (typeof menu !== 'undefined') validaPermisoExportar(menu);
             const api = this.api();
             const wrapper = $(tableElement).closest('.dataTables_wrapper');
 

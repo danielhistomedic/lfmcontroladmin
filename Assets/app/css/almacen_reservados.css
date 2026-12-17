@@ -1,0 +1,117 @@
+    .reservados-page .product-img-thumb {
+        width: 48px;
+        height: 48px;
+        object-fit: cover;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+    .reservados-page .product-img-thumb:hover {
+        transform: scale(1.15);
+        z-index: 10;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .reservados-page .badge-stock {
+        font-size: 12px;
+        padding: 0.35em 0.65em;
+    }
+    .reservados-page .badge-antiguedad {
+        font-size: 12px;
+        padding: 0.4em 0.7em;
+        font-weight: 600;
+    }
+    #tableProductosReservados {
+        width: 100% !important;
+    }
+    #tableProductosReservados th, #tableProductosReservados td {
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+    #tableProductosReservados th.col-descripcion, #tableProductosReservados td.col-descripcion {
+        min-width: 320px !important;
+        width: 380px !important;
+        white-space: normal !important;
+        word-break: break-word;
+    }
+    #tableProductosReservados th.col-cliente, #tableProductosReservados td.col-cliente {
+        min-width: 220px !important;
+        white-space: normal !important;
+        word-break: break-word;
+    }
+
+.reservados-page .lfm-marco { min-width: 0; }
+.reservados-page .reservas-cliente { flex: 2 1 275px; }
+.reservados-page .reservas-campo { flex: 1 1 205px; }
+.reservados-page .reservas-acciones { flex: 1 1 155px; }
+.reservados-page #container_kpi_cards { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+@media (max-width: 1199px) {
+    .reservados-page #container_kpi_cards, .reservados-page .lfm-filtros { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 650px) {
+    .reservados-page #container_kpi_cards, .reservados-page .lfm-filtros { grid-template-columns: minmax(0,1fr); }
+}
+.reservados-page .reservas-eyebrow { text-transform: uppercase; letter-spacing: .06em; color: var(--lfm-secundario); }
+.reservados-page .reservas-scope { padding: 6px 12px; background: var(--lfm-panel); border: 1px solid var(--lfm-borde); border-radius: 20px; }
+.reservados-page .executive-kpi {
+    display: flex; flex-direction: column; gap: 8px; padding: 14px;
+    border: 1px solid var(--lfm-borde); border-top: 3px solid var(--tone);
+    border-radius: 10px; background: var(--surface); box-shadow: 0 2px 6px rgb(15 40 70 / 6%);
+}
+.reservados-page .executive-kpi-top { display: flex; justify-content: space-between; align-items: start; gap: 4px; }
+.reservados-page .executive-kpi-top h4 { margin: 0; line-height: 1.4; }
+.reservados-page .executive-kpi-top i { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; color: var(--tone); background: var(--lfm-panel); font-size: 16px; }
+.reservados-page .executive-kpi-value { color: var(--tone); overflow-wrap: anywhere; }
+.reservados-page .executive-kpi-caption { margin-top: auto; color: var(--lfm-secundario); }
+.reservados-modal { --font-family-base: "MS Reference Sans Serif", Arial, sans-serif; --font-family-report: var(--font-family-base); --lfm-label-font-size: 11px; --lfm-label-font-weight: 500; --lfm-control-font-size: 12px; font-size: 12px; }
+@layer lfm-dt-controls {
+    :is(.reservados-page,.reservados-modal) :is(h1,h2,h3,h5) { font-family: var(--font-family-report) !important; font-size: 14px !important; line-height: 1.4; letter-spacing: normal; font-weight: 700; }
+    :is(.reservados-page,.reservados-modal) :is(h4,h6,small,.small,.btn,.badge,td,th,td div,.invalid-feedback,.dataTables_info,.page-link,#carouselFotoCaption) { font-family: var(--font-family-report) !important; letter-spacing: normal; font-size: 12px !important; }
+}
+.reservados-page .executive-kpi-open { --tone: #075985; --surface: #f0f7fc; }
+html.dark .reservados-page .executive-kpi-open { --tone: #9ad7f4; --surface: #203448; }
+.reservados-page .executive-kpi-soon { --tone: #75560b; --surface: #fff9eb; }
+html.dark .reservados-page .executive-kpi-soon { --tone: #ead69b; --surface: #383427; }
+.reservados-page .executive-kpi-late { --tone: #8b3540; --surface: #fff4f5; }
+html.dark .reservados-page .executive-kpi-late { --tone: #edbac3; --surface: #382a36; }
+.reservados-page .executive-kpi-supplier { --tone: #654b8e; --surface: #f7f3fc; }
+html.dark .reservados-page .executive-kpi-supplier { --tone: #d4c3ef; --surface: #302c43; }
+
+/* Conservar el control de limpieza y su evento propios de Reservados. */
+@layer lfm-dt-controls {
+    #btnResetColFiltersReservados {
+        display: inline-grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        padding: 0 !important;
+    }
+}
+
+/* Mantener el aviso sobre las cabeceras y el scroll de cada tabla durante la carga. */
+.reservados-page .dataTables_wrapper {
+    position: relative;
+    isolation: isolate;
+}
+.reservados-page .dataTables_wrapper div.dataTables_processing {
+    position: absolute;
+    z-index: 10;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    width: min(200px, 94%);
+    height: auto;
+    padding: 12px;
+    box-sizing: border-box;
+    background: var(--lfm-panel);
+    color: var(--lfm-texto);
+    border: 1px solid var(--lfm-borde);
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(15, 33, 54, .18);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.reservados-page .dataTables_wrapper div.dataTables_processing > div:last-child > div {
+    background: var(--lfm-activo);
+}

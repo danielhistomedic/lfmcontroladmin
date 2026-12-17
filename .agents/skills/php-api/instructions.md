@@ -16,7 +16,7 @@ Cuando una lista requiera ajustes de diseño, conservar las correcciones visuale
 
 Conservar texto, aria-current y navegación de la página activa; su corrección de contraste pertenece al CSS compartido y no requiere cambios en los contratos de paginación o permisos.
 
-En todos los módulos actuales y nuevos con `.lfm-modulo`, usar MS Reference Sans Serif con Arial y sans-serif como alternativas. Aplicar 11 px y peso 500 a etiquetas de formulario, 12 px a contenido, campos, botones, pestañas, textos de tarjetas, tablas y paginación, y 14 px a títulos y cifras de indicadores. Esta escala prevalece sobre las medidas generales de texto. Conservar iconos, dimensiones funcionales y estados.
+En todos los módulos actuales y nuevos con `.lfm-modulo`, usar MS Reference Sans Serif con Arial y sans-serif como alternativas. Aplicar 11 px y peso 500 a etiquetas de formulario, 12 px a contenido, campos, botones, pestañas, textos de tarjetas, tablas y paginación, 14 px a títulos de sección y 18 px con peso 700 a cifras de tarjetas KPI. Esta escala prevalece sobre las medidas generales de texto. Conservar iconos, dimensiones funcionales y estados.
 En la nueva plantilla, seguir [DataTables de Proyecto de Venta](../../rules/datatables.md#tablas-modulares). La barra superior adaptable reúne cantidad, acciones autorizadas, búsqueda y paginación. Mostrar el conteo y la selección debajo de la tabla. Fuera de la nueva plantilla conservar la paginación inferior de Órdenes de Compra Clientes.
 
 En las DataTables de la nueva plantilla, aplicar el [estándar de Ver Detalle](../../rules/datatables.md#ver-detalle). Si la respuesta incluye esta acción, conservar la autorización, los identificadores, el formato y el evento que abre el registro.

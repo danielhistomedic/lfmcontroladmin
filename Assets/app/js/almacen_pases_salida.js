@@ -41,6 +41,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // 3. Inicializar Tablas de Reporte
     initReportesTablas();
+    document.getElementById('reportesPases').addEventListener('toggle', function () {
+        if (!this.open) return;
+        const tabla = this.querySelector('.tab-pane.active table[id]');
+        if (!tabla || !$.fn.dataTable.isDataTable(tabla)) return;
+        const api = $(tabla).DataTable();
+        api.columns.adjust();
+        api.fixedHeader?.adjust?.();
+    });
 
     // Las tres barras ya existen. Excel permanece oculto hasta confirmar el permiso e.
     if (typeof menu !== 'undefined') validaPermisoExportar(menu);
@@ -141,6 +149,19 @@ function columnaObservaciones() {
     };
 }
 
+const estadosPase = {
+    0: { nombre: 'En elaboración', clase: 'badge-status-pendiente', kpi: 'elaboracion' },
+    1: { nombre: 'Finalizado (firmado)', clase: 'badge-status-entregado', kpi: 'entregados' },
+    2: { nombre: 'Cancelado', clase: 'badge-status-cancelado', kpi: 'cancelados' },
+    3: { nombre: 'Productos devueltos', clase: 'badge bg-info', kpi: 'devueltos' }
+};
+
+function badgeEstadoPase(pase, folio) {
+    const estado = estadosPase[pase.codigo_estatus];
+    return '<span class="' + estado.clase + '" title="' + estado.nombre + '">' +
+        (folio === undefined ? estado.nombre : htmlEncode(folio)) + '</span>';
+}
+
 function initDataTablePases() {
     const tableEl = '#tablePasesSalida';
 
@@ -185,10 +206,10 @@ function initDataTablePases() {
                 className: 'text-center',
                 orderable: false,
                 render: function (data, type, row) {
-                    const esCancelado = (row.estatus === 'CANCELADO');
+                    const cerrado = row.codigo_estatus >= 2;
 
                     let btnEntrega = '';
-                    if (!esCancelado) {
+                    if (!cerrado) {
                         btnEntrega = `
                             <button type="button" class="btn btn-sm btn-success py-1 px-2 me-1" 
                                     onclick="abrirModalEntrega(${row.id}); event.stopPropagation();" 
@@ -224,8 +245,7 @@ function initDataTablePases() {
                 className: 'text-center fw-bold',
                 render: function (data, type, row) {
                     if (type !== 'display') return data;
-                    const estado = row.estatus === 'ENTREGADO' || row.estatus === 'CANCELADO' ? row.estatus : 'PENDIENTE';
-                    return `<span class="badge-status-${estado.toLowerCase()}" title="${estado}">${htmlEncode(data)}</span>`;
+                    return badgeEstadoPase(row, data);
                 }
             },
             {
@@ -276,26 +296,21 @@ function initDataTablePases() {
                     if (data && data.trim() !== '') {
                         return `<span class="text-dark fw-bold"><i class="fa-solid fa-user-check text-success me-1"></i>${htmlEncode(data)}</span>`;
                     }
-                    return `<span class="text-muted fst-italic"><i class="fa-regular fa-clock me-1"></i>Pendiente</span>`;
+                    return row.codigo_estatus === 0 ? "Pendiente" : "Sin registro";
                 }
             },
             {
                 data: 'estatus',
                 className: 'text-center',
-                render: function (data) {
-                    if (data === 'ENTREGADO') {
-                        return `<span class="badge-status-entregado"><i class="fa-solid fa-check me-1"></i>ENTREGADO</span>`;
-                    } else if (data === 'CANCELADO') {
-                        return `<span class="badge-status-cancelado"><i class="fa-solid fa-xmark me-1"></i>CANCELADO</span>`;
-                    }
-                    return `<span class="badge-status-pendiente"><i class="fa-regular fa-clock me-1"></i>PENDIENTE</span>`;
+                render: function (data, type, row) {
+                    return type === 'display' ? badgeEstadoPase(row) : estadosPase[row.codigo_estatus].nombre;
                 }
             },
             {
                 data: 'dias_transcurridos',
                 className: 'text-center',
                 render: function (data, type, row) {
-                    if (row.devuelto) return type === 'display' ? '<span class="badge bg-success">Devuelto</span>' : (type === 'sort' ? 0 : 'Devuelto');
+                    if (!Number(row.requiere_devolucion)) return type === 'display' ? '&mdash;' : '';
                     const dias = parseInt(data) || 0;
                     if (dias < 15) {
                         return `<span class="badge-semaforo-verde" title="Menos de 15 días (En tiempo)">🟢 ${dias} día${dias === 1 ? '' : 's'}</span>`;
@@ -331,13 +346,27 @@ function ejecutarBusquedaPases() {
 }
 
 function iniciarFiltrosKpi() {
-    const botones = document.querySelectorAll('#container_kpi_cards .pase-kpi');
-    let activo = 'total_pases';
+    const botones = document.querySelectorAll('#panel_kpis [data-kpi]');
+    let activo = Array.from(botones).find(btn => btn.getAttribute('aria-pressed') === 'true')?.dataset.kpi || 'total_pases';
+
+    let filtro = null;
+    const estadoFiltro = document.getElementById('estadoFiltroPases');
+    const quitar = document.getElementById('quitarFiltroAnalisis');
+    const etiquetas = { nombre_cliente: 'Pendientes del cliente', nombre_vendedor: 'Pendientes del vendedor', calidad_salida: 'Motivo' };
 
     // DataTables comparte los filtros entre instancias. Solo aplicar a la lista principal.
     $.fn.dataTable.ext.search.push(function (settings, data, index, pase) {
         if (settings.nTable.id !== 'tablePasesSalida' || activo === 'total_pases') return true;
-        if (activo === 'entregados') return pase.estatus === 'ENTREGADO';
+        // Solo la lista sin filtro rápido incluye cancelados.
+        if (pase.codigo_estatus === 2) return false;
+        if (activo === 'vigentes') return true;
+        if (filtro) {
+            const coincide = String(pase[filtro.campo]) === filtro.valor;
+            return coincide && (filtro.campo === 'calidad_salida' || Number(pase.requiere_devolucion) === 1);
+        }
+        if (['elaboracion', 'entregados', 'devueltos'].includes(activo)) {
+            return estadosPase[pase.codigo_estatus].kpi === activo;
+        }
         if (Number(pase.requiere_devolucion) !== 1) return false;
         const dias = Number(pase.dias_transcurridos);
         switch (activo) {
@@ -348,15 +377,52 @@ function iniciarFiltrosKpi() {
         }
     });
 
-    function seleccionar(clave) {
+    function seleccionar(clave, boton = null) {
+        filtro = boton ? boton.dataset : null;
+        document.querySelectorAll('.pase-atajo').forEach(item => item.setAttribute('aria-pressed', String(item === boton)));
+        const nombre = filtro
+            ? etiquetas[filtro.campo] + ': ' + filtro.valor
+            : Array.from(botones).find(btn => btn.dataset.kpi === clave)?.textContent.trim();
+        quitar.hidden = clave === 'total_pases';
+        estadoFiltro.textContent = quitar.hidden ? 'Sin filtro rápido' : 'Filtro rápido: ' + nombre;
         activo = clave;
         botones.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.kpi === activo)));
     }
 
-    botones.forEach(btn => btn.addEventListener('click', function () {
-        seleccionar(activo === btn.dataset.kpi ? 'total_pases' : btn.dataset.kpi);
+    seleccionar(activo);
+
+    function aplicarFiltroRapido(clave, boton = null) {
+        seleccionar(clave, boton);
         cerrarPanelDetalle();
         tablePases.draw();
+        requestAnimationFrame(() => {
+            const panel = document.getElementById('tablePasesSalida')?.closest('.lfm-panel');
+            if (!panel) return;
+            let margen = 12;
+            document.querySelectorAll('header.header, .pases-page > .page-header').forEach(barra => {
+                if (['fixed', 'sticky'].includes(getComputedStyle(barra).position)) {
+                    margen = Math.max(margen, barra.getBoundingClientRect().bottom + 12);
+                }
+            });
+            window.scrollTo({
+                top: Math.max(0, window.scrollY + panel.getBoundingClientRect().top - margen),
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+            });
+        });
+    }
+
+    // Las listas se reconstruyen al actualizar la consulta.
+    $('.pases-page').on('click', '.pase-atajo', function () {
+        if (this.getAttribute('aria-pressed') === 'true') aplicarFiltroRapido('total_pases');
+        else aplicarFiltroRapido('analisis', this);
+    });
+    quitar.addEventListener('click', () => aplicarFiltroRapido('total_pases'));
+    $('#tablePasesSalida').on('preXhr.dt', function () {
+        if (filtro) seleccionar('total_pases');
+    });
+
+    botones.forEach(btn => btn.addEventListener('click', function () {
+        aplicarFiltroRapido(activo === btn.dataset.kpi ? 'total_pases' : btn.dataset.kpi);
     }));
     document.getElementById('btnLimpiarFiltros')?.addEventListener('click', () => seleccionar('total_pases'));
 }
@@ -373,7 +439,7 @@ function actualizarKpisPases(kpis) {
     if (!kpis) return;
     $('#kpi_total_pases').text(kpis.total_pases || 0);
     $('#kpi_pendientes').text(kpis.pendientes || 0);
-    $('#kpi_entregados').text(kpis.entregados || 0);
+    Object.values(estadosPase).forEach(({ kpi }) => $('#kpi_' + kpi).text(kpis[kpi] || 0));
     $('#kpi_menos_15').text(kpis.menos_15_dias || 0);
     $('#kpi_15_a_30').text(kpis.de_15_a_30_dias || 0);
     $('#kpi_mas_30').text(kpis.mas_30_dias || 0);
@@ -400,13 +466,13 @@ function actualizarAnalisisEjecutivo(analisis) {
         analisis.top_clientes.forEach(function (c) {
             const badgeDiasClass = (c.max_dias > 30) ? 'bg-danger text-white' : (c.max_dias >= 15 ? 'bg-warning text-dark' : 'bg-success text-white');
             listCli.append(`
-                <li class="d-flex justify-content-between align-items-center py-1 border-bottom border-light">
+                <li><button type="button" aria-controls="tablePasesSalida" aria-pressed="false" data-campo="nombre_cliente" data-valor="${htmlEncode(String(c.nombre))}" class="pase-atajo w-100 d-flex justify-content-between align-items-center py-1 border-bottom border-light">
                     <span class="text-truncate me-2" title="${htmlEncode(c.nombre)}">• ${htmlEncode(c.nombre)}</span>
-                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                    <span class="d-flex align-items-center gap-1 flex-shrink-0">
                         <span class="badge bg-secondary-lighten text-dark border px-2 py-1">${c.total} pend.</span>
                         <span class="badge ${badgeDiasClass} px-2 py-1" title="Mayor tiempo pendiente por devolver: ${c.max_dias} días">${c.max_dias} d.</span>
-                    </div>
-                </li>
+                    </span>
+                </button></li>
             `);
         });
     } else {
@@ -420,13 +486,13 @@ function actualizarAnalisisEjecutivo(analisis) {
         analisis.top_vendedores.forEach(function (v) {
             const badgeDiasClass = (v.max_dias > 30) ? 'bg-danger text-white' : (v.max_dias >= 15 ? 'bg-warning text-dark' : 'bg-success text-white');
             listVen.append(`
-                <li class="d-flex justify-content-between align-items-center py-1 border-bottom border-light">
+                <li><button type="button" aria-controls="tablePasesSalida" aria-pressed="false" data-campo="nombre_vendedor" data-valor="${htmlEncode(String(v.nombre))}" class="pase-atajo w-100 d-flex justify-content-between align-items-center py-1 border-bottom border-light">
                     <span class="text-truncate me-2" title="${htmlEncode(v.nombre)}">• ${htmlEncode(v.nombre)}</span>
-                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                    <span class="d-flex align-items-center gap-1 flex-shrink-0">
                         <span class="badge bg-secondary-lighten text-dark border px-2 py-1">${v.total} pend.</span>
                         <span class="badge ${badgeDiasClass} px-2 py-1" title="Mayor tiempo pendiente por devolver: ${v.max_dias} días">${v.max_dias} d.</span>
-                    </div>
-                </li>
+                    </span>
+                </button></li>
             `);
         });
     } else {
@@ -464,10 +530,10 @@ function actualizarAnalisisEjecutivo(analisis) {
     if (analisis.top_motivos && analisis.top_motivos.length > 0) {
         analisis.top_motivos.forEach(function (m) {
             listMot.append(`
-                <li class="d-flex justify-content-between align-items-center py-1 border-bottom border-light">
+                <li><button type="button" aria-controls="tablePasesSalida" aria-pressed="false" data-campo="calidad_salida" data-valor="${htmlEncode(String(m.motivo))}" class="pase-atajo w-100 d-flex justify-content-between align-items-center py-1 border-bottom border-light">
                     <span class="text-truncate me-2">• ${htmlEncode(m.motivo)}</span>
                     <span class="badge bg-primary px-2 py-1">${m.total} pases</span>
-                </li>
+                </button></li>
             `);
         });
     } else {
@@ -523,9 +589,8 @@ function cargarDetallePase(id) {
             // Semáforo
             const dias = parseInt(h.dias_transcurridos) || 0;
             let semBadge = '';
-            const devuelto = res.partidas?.length > 0 && res.partidas.every(partidaDevuelta);
-            if (devuelto) {
-                semBadge = '<span class="badge bg-success">Devuelto al almacén</span>';
+            if (!Number(h.requiere_devolucion)) {
+                semBadge = h.codigo_estatus === 3 ? 'Productos devueltos' : 'No aplica';
             } else if (dias < 15) {
                 semBadge = `<span class="badge-semaforo-verde">🟢 ${dias} día${dias === 1 ? '' : 's'} transcurrido${dias === 1 ? '' : 's'}</span>`;
             } else if (dias <= 30) {
@@ -536,19 +601,11 @@ function cargarDetallePase(id) {
             $('#det_semaforo_badge').html(semBadge);
 
             // Estatus
-            let estBadge = '';
-            if (h.estatus === 'ENTREGADO') {
-                estBadge = `<span class="badge-status-entregado"><i class="fa-solid fa-check me-1"></i>ENTREGADO</span>`;
-            } else if (h.estatus === 'CANCELADO') {
-                estBadge = `<span class="badge-status-cancelado"><i class="fa-solid fa-xmark me-1"></i>CANCELADO</span>`;
-            } else {
-                estBadge = `<span class="badge-status-pendiente"><i class="fa-regular fa-clock me-1"></i>PENDIENTE</span>`;
-            }
-            $('#det_estatus_badge').html(estBadge);
+            $('#det_estatus_badge').html(badgeEstadoPase(h));
 
             // Datos de Entrega y Firma
-            $('#det_persona_recibio').text(h.nombre_recibio_salida || (h.estatus === 'ENTREGADO' ? (h.nombre_usuario_recibe || 'Sin registro') : 'Aún no entregado'));
-            $('#det_fecha_entrega').text(h.estatus === 'ENTREGADO' ? (h.fch_usuario_recibe || 'Sin fecha registrada') : (h.estatus === 'CANCELADO' ? 'Cancelado' : 'Pendiente'));
+            $('#det_persona_recibio').text(h.nombre_recibio_salida || (h.codigo_estatus === 0 ? 'Pendiente' : h.nombre_usuario_recibe || 'Sin registro'));
+            $('#det_fecha_entrega').text([1, 3].includes(h.codigo_estatus) ? (h.fch_usuario_recibe || 'Sin fecha registrada') : (h.estatus === 'CANCELADO' ? 'Cancelado' : 'Pendiente'));
             $('#det_usuario_recibe').text(h.ccveusuario_recibe || '-');
 
             // Renderizar Firma
@@ -566,10 +623,10 @@ function cargarDetallePase(id) {
             // Mostrar registro o corrección del receptor para pases no cancelados
             const btnCont = $('#det_btn_entregar_container');
             btnCont.empty();
-            if (h.estatus !== 'CANCELADO') {
+            if (h.codigo_estatus < 2) {
                 btnCont.html(`
                     <button type="button" class="btn btn-success w-100 fw-bold shadow-sm" onclick="abrirModalEntrega(${h.id})">
-                        <i class="fa-solid fa-pen-nib me-1"></i> ${h.estatus === 'ENTREGADO' ? 'Actualizar Persona que Recibe' : 'Registrar Entrega y Firma de Recibido'}
+                        <i class="fa-solid fa-pen-nib me-1"></i> ${[1, 3].includes(h.codigo_estatus) ? 'Actualizar Persona que Recibe' : 'Registrar Entrega y Firma de Recibido'}
                     </button>
                 `);
             }
@@ -582,13 +639,13 @@ function cargarDetallePase(id) {
                     const cant = parseFloat(part.cantidad) || 0;
                     const ccn = part.ccn ? `<span class="badge bg-secondary">${htmlEncode(part.ccn)}</span>` : '-';
                     // La firma del pase no cierra las partidas pendientes de retorno.
-                    const requiereRetorno = h.estatus === 'ENTREGADO' && String(h.calidad_salida).trim().toUpperCase() !== 'VENTA';
+                    const requiereRetorno = Number(h.requiere_devolucion) === 1;
                     // La venta también usa estatus 1 al firmarse, sin devolución.
                     const cerrada = Number(part.estatus) === 1;
                     const fecha = String(part.fecha_retorno || '').trim();
                     const devuelta = partidaDevuelta(part);
                     const estado = devuelta ? 'Devuelta' : cerrada ? 'Entregada'
-                        : requiereRetorno ? 'Pendiente de retorno' : 'Pendiente';
+                        : h.codigo_estatus >= 2 ? 'Sin registro de retorno' : requiereRetorno ? 'Pendiente de retorno' : 'Pendiente';
                     const fechaVisible = fecha.replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1');
                     const nota = String(part.observaciones_recepcion || '').trim();
                     const recepcion = devuelta
@@ -605,7 +662,7 @@ function cargarDetallePase(id) {
                             <td class="text-center">${htmlEncode(part.ccveunidad || 'Pz')}</td>
                             <td class="text-muted small">${htmlEncode(part.observaciones || '-')}</td>
                             <td class="text-break" style="white-space: pre-line;">${recepcion}</td>
-                            <td class="text-center"><span class="badge ${cerrada ? 'bg-success' : 'bg-warning text-dark'}">${estado}</span></td>
+                            <td class="text-center"><span class="badge ${cerrada ? 'bg-success' : h.codigo_estatus >= 2 ? 'bg-secondary' : 'bg-warning text-dark'}">${estado}</span></td>
                         </tr>
                     `);
                 });
@@ -826,8 +883,8 @@ function abrirModalEntrega(paseId) {
 
             const h = res.header;
 
-            if (h.estatus === 'CANCELADO') {
-                alertaPersonalizada('error', 'Pase Cancelado', 'No es posible registrar entrega en un pase cancelado.');
+            if (h.codigo_estatus >= 2) {
+                alertaPersonalizada('error', estadosPase[h.codigo_estatus].nombre, 'Este pase ya está cerrado.');
                 return;
             }
 
@@ -1774,7 +1831,7 @@ function initReportesTablas() {
         processing: true,
         serverSide: false,
         responsive: true,
-        order: [[4, "desc"], [7, "desc"]], // Pendientes desc, promedio desc
+        order: [[4, "desc"], [10, "desc"]], // Pendientes desc, promedio desc
         pageLength: 10,
         language: idioma_espanol, // Idioma ya cargado; el archivo es-ES.json no existe en el portal.
         ajax: {
@@ -1813,10 +1870,7 @@ function initReportesTablas() {
                     return cnt > 0 ? `<span class="badge bg-warning text-dark">${cnt}</span>` : '<span class="text-muted">0</span>';
                 }
             },
-            {
-                data: 'entregados',
-                className: 'text-center fw-bold text-success'
-            },
+            ...Object.values(estadosPase).map(({ kpi }) => ({ data: kpi, className: 'text-center fw-bold' })),
             {
                 data: 'suma_dias',
                 className: 'text-center'
@@ -1850,7 +1904,7 @@ function initReportesTablas() {
         processing: true,
         serverSide: false,
         responsive: true,
-        order: [[4, "desc"], [7, "desc"]], // Pendientes desc, promedio desc
+        order: [[4, "desc"], [10, "desc"]], // Pendientes desc, promedio desc
         pageLength: 10,
         language: idioma_espanol, // Idioma ya cargado; el archivo es-ES.json no existe en el portal.
         ajax: {
@@ -1889,10 +1943,7 @@ function initReportesTablas() {
                     return cnt > 0 ? `<span class="badge bg-warning text-dark">${cnt}</span>` : '<span class="text-muted">0</span>';
                 }
             },
-            {
-                data: 'entregados',
-                className: 'text-center fw-bold text-success'
-            },
+            ...Object.values(estadosPase).map(({ kpi }) => ({ data: kpi, className: 'text-center fw-bold' })),
             {
                 data: 'suma_dias',
                 className: 'text-center'

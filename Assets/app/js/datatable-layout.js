@@ -130,6 +130,13 @@
     function decorate(table) {
         const wrapper = $(table).closest('.dataTables_wrapper');
         wrapper.addClass('lfm-dt-wrapper');
+        // El tema aplica Select2 en fnInitComplete. Mantener un solo selector
+        // nativo de cantidad y conservar el evento change de DataTables.
+        if ($.fn.select2) {
+            wrapper.find('.lfm-dt-length .dataTables_length select').each(function () {
+                if ($(this).data('select2')) $(this).select2('destroy');
+            });
+        }
         wrapper.find('.dataTables_filter input').each(function () {
             if (!this.getAttribute('aria-label')) this.setAttribute('aria-label', 'Buscar en la tabla');
         });

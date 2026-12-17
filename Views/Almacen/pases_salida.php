@@ -31,7 +31,7 @@
             </header>
             <div class="lfm-panel">
                 <h2>Filtros</h2>
-                <p class="lfm-secundario mb-2">Busca en todos los almacenes por folio, cliente, vendedor, proyecto, receptor o producto (clave, CCN o descripción).</p>
+                <p class="lfm-secundario mb-2">Busca en todos los almacenes por folio, cliente, vendedor, proyecto, número de orden de compra del cliente, receptor o producto (clave, CCN o descripción).</p>
                 <form id="formFiltrosPases" onsubmit="return false;">
                     <div class="row g-2 align-items-end">
                         <!-- Fecha Desde -->
@@ -55,7 +55,7 @@
                             <label for="txtFiltroBusqueda" class="form-label">
                                 <i class="fa-solid fa-magnifying-glass me-1 text-info"></i> Buscar pases de salida
                             </label>
-                            <input type="text" id="txtFiltroBusqueda" class="form-control filter-control" maxlength="200" placeholder="Folio, cliente, vendedor, proyecto o producto…">
+                            <input type="text" id="txtFiltroBusqueda" class="form-control filter-control" maxlength="200" placeholder="Folio, cliente, vendedor, proyecto, OC de cliente o producto…">
                         </div>
 
                         <!-- Botones de Acción -->
@@ -78,57 +78,65 @@
                 <p class="executive-eyebrow mb-1">Control de pases de salida</p>
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
                     <h2 class="m-0">Resumen ejecutivo</h2>
-                    <span class="executive-scope">Sem&aacute;foro operativo por d&iacute;as</span>
                 </div>
                 <div id="container_kpi_cards">
                     <article class="executive-kpi executive-kpi-open">
-                        <div class="executive-kpi-top"><h4><button type="button" class="pase-kpi" data-kpi="total_pases" aria-controls="tablePasesSalida" aria-describedby="kpi_total_pases" aria-pressed="true">Total Pases</button></h4><i class="fa-solid fa-file-invoice" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-top"><h4><button type="button" class="pase-kpi" data-kpi="vigentes" aria-controls="tablePasesSalida" aria-describedby="kpi_total_pases" aria-pressed="false">Total sin cancelados</button></h4><i class="fa-solid fa-list" aria-hidden="true"></i></div>
                         <div class="executive-kpi-value" id="kpi_total_pases">0</div>
-                        <span class="executive-kpi-caption">Movimientos</span>
+                        <span class="executive-kpi-caption">Todos los motivos</span>
                     </article>
                     <article class="executive-kpi executive-kpi-soon">
-                        <div class="executive-kpi-top"><h4><button type="button" class="pase-kpi" data-kpi="pendientes" aria-controls="tablePasesSalida" aria-describedby="kpi_pendientes" aria-pressed="false">Pendientes</button></h4><i class="fa-solid fa-clock" aria-hidden="true"></i></div>
-                        <div class="executive-kpi-value" id="kpi_pendientes">0</div>
-                        <span class="executive-kpi-caption">Por devolver</span>
+                        <div class="executive-kpi-top"><h4><button type="button" class="pase-kpi" data-kpi="elaboracion" aria-controls="tablePasesSalida" aria-describedby="kpi_elaboracion" aria-pressed="true">En elaboración</button></h4><i class="fa-solid fa-pen" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-value" id="kpi_elaboracion">0</div>
+                        <span class="executive-kpi-caption">Sin finalizar</span>
                     </article>
                     <article class="executive-kpi executive-kpi-complete">
-                        <div class="executive-kpi-top"><h4><button type="button" class="pase-kpi" data-kpi="entregados" aria-controls="tablePasesSalida" aria-describedby="kpi_entregados" aria-pressed="false">Entregados</button></h4><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-top"><h4><button type="button" class="pase-kpi" data-kpi="entregados" aria-controls="tablePasesSalida" aria-describedby="kpi_entregados" aria-pressed="false">Finalizado (firmado)</button></h4><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i></div>
                         <div class="executive-kpi-value" id="kpi_entregados">0</div>
-                        <span class="executive-kpi-caption">Con firma digital</span>
+                        <span class="executive-kpi-caption">Entrega registrada</span>
+                    </article>
+                    <article class="executive-kpi executive-kpi-open">
+                        <div class="executive-kpi-top"><h4><button type="button" class="pase-kpi" data-kpi="devueltos" aria-controls="tablePasesSalida" aria-describedby="kpi_devueltos" aria-pressed="false">Productos devueltos</button></h4><i class="fa-solid fa-warehouse" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-value" id="kpi_devueltos">0</div>
+                        <span class="executive-kpi-caption">Retorno completo</span>
+                    </article>
+                    <h3 class="pase-grupo">Devoluciones pendientes por antigüedad</h3>
+                    <article class="executive-kpi executive-kpi-open">
+                        <div class="executive-kpi-top"><h4><button type="button" class="pase-kpi" data-kpi="pendientes" aria-controls="tablePasesSalida" aria-describedby="kpi_pendientes" aria-pressed="false">Por devolver</button></h4><i class="fa-solid fa-clock" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-value" id="kpi_pendientes">0</div>
+                        <span class="executive-kpi-caption">Pases con retorno pendiente</span>
                     </article>
                     <article class="executive-kpi executive-kpi-complete">
-                        <div class="executive-kpi-top"><h4><button type="button" class="pase-kpi" data-kpi="menos_15" aria-controls="tablePasesSalida" aria-describedby="kpi_menos_15" aria-pressed="false">&lt; 15 Días</button></h4><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-top"><h4><button type="button" class="pase-kpi" data-kpi="menos_15" aria-controls="tablePasesSalida" aria-describedby="kpi_menos_15" aria-pressed="false">Menos de 15 días</button></h4><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
                         <div class="executive-kpi-value" id="kpi_menos_15">0</div>
-                        <span class="executive-kpi-caption">🟢 En Tiempo</span>
+                        <span class="executive-kpi-caption">En tiempo</span>
                     </article>
                     <article class="executive-kpi executive-kpi-soon">
-                        <div class="executive-kpi-top"><h4><button type="button" class="pase-kpi" data-kpi="15_a_30" aria-controls="tablePasesSalida" aria-describedby="kpi_15_a_30" aria-pressed="false">15 a 30 Días</button></h4><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-top"><h4><button type="button" class="pase-kpi" data-kpi="15_a_30" aria-controls="tablePasesSalida" aria-describedby="kpi_15_a_30" aria-pressed="false">15 a 30 días</button></h4><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>
                         <div class="executive-kpi-value" id="kpi_15_a_30">0</div>
-                        <span class="executive-kpi-caption">🟡 Atención</span>
+                        <span class="executive-kpi-caption">Atención</span>
                     </article>
                     <article class="executive-kpi executive-kpi-late">
-                        <div class="executive-kpi-top"><h4><button type="button" class="pase-kpi" data-kpi="mas_30" aria-controls="tablePasesSalida" aria-describedby="kpi_mas_30" aria-pressed="false">&gt; 30 Días</button></h4><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-top"><h4><button type="button" class="pase-kpi" data-kpi="mas_30" aria-controls="tablePasesSalida" aria-describedby="kpi_mas_30" aria-pressed="false">Más de 30 días</button></h4><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></div>
                         <div class="executive-kpi-value" id="kpi_mas_30">0</div>
-                        <span class="executive-kpi-caption">🔴 Crítico</span>
+                        <span class="executive-kpi-caption">Crítico</span>
                     </article>
                 </div>
             </section>
 
             <!-- 3. RESUMEN Y ANÁLISIS EJECUTIVO                         -->
             <!-- ======================================================== -->
-            <div class="lfm-panel">
-                <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <div class="d-flex align-items-center">
+            <details class="lfm-panel" id="analisisPases">
+                <summary class="d-flex align-items-center flex-wrap gap-2">
+                    <span class="d-flex align-items-center flex-grow-1">
                         <i class="fa-solid fa-chart-line text-primary me-2 fs-5"></i>
-                        <h5 class="m-0 fw-bold text-dark">Análisis Ejecutivo de Pases de Salida</h5>
-                    </div>
-                    <div>
+                        <span class="titulo-analisis fw-bold">Análisis Ejecutivo de Pases de Salida</span></span>
                         <span class="badge bg-danger-lighten text-danger border border-danger px-3 py-1 fw-bold" id="badge_total_urgentes">
                             <i class="fa-solid fa-triangle-exclamation me-1"></i> 0 Pases Requieren Atención Inmediata
                         </span>
-                    </div>
-                </div>
-                <div class="p-0">
+                    <i class="fa-solid fa-chevron-down flecha-analisis" aria-hidden="true"></i>
+                </summary>
+                <div class="pt-3">
                     <div class="row g-3">
                         <!-- Clientes con Mayor Cantidad de Pendientes -->
                         <div class="col-md-3 col-sm-6">
@@ -179,7 +187,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </details>
 
             <!-- ======================================================== -->
             <!-- 4. LISTADO PRINCIPAL DE PASES DE SALIDA (DATATABLES)    -->
@@ -189,6 +197,12 @@
                     <h2 class="card-title m-0">
                         <i class="fa-solid fa-list-check me-2 text-primary"></i> <?= $data['page_card_title']; ?>
                     </h2>
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <span id="estadoFiltroPases" class="text-break" role="status" aria-atomic="true"></span>
+                        <button type="button" id="quitarFiltroAnalisis" class="btn lfm-btn-action lfm-btn-action--quiet" aria-controls="tablePasesSalida" hidden>
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i> Quitar filtro
+                        </button>
+                    </div>
                     <span class="lfm-secundario">Haga clic en cualquier fila para ver el detalle inferior</span>
                 </header>
 
@@ -368,8 +382,13 @@
             <!-- ======================================================== -->
             <!-- 6. PESTAÑAS DE REPORTE GENERAL (POR CLIENTE Y VENDEDOR) -->
             <!-- ======================================================== -->
-            <div class="lfm-panel">
-                <div class="lfm-tabs">
+            <details class="lfm-panel" id="reportesPases">
+                <summary class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-chart-column text-primary" aria-hidden="true"></i>
+                    <span class="titulo-analisis fw-bold">Reportes de pases de salida por cliente y vendedor</span>
+                    <i class="fa-solid fa-chevron-down flecha-analisis" aria-hidden="true"></i>
+                </summary>
+                <div class="lfm-tabs pt-3">
                     <ul class="nav nav-tabs" id="reportesTabs" role="tablist">
                         <li class="nav-item" role="presentation">
                             <button class="nav-link active" id="tab-cliente" data-bs-toggle="tab" data-bs-target="#panel-reporte-cliente" type="button" role="tab" aria-selected="true">
@@ -400,8 +419,11 @@
                                             <th>Motivo de Salida</th>
                                             <th>Observaciones</th>
                                             <th class="text-center">Total Pases</th>
-                                            <th class="text-center">Pendientes</th>
-                                            <th class="text-center">Entregados</th>
+                                            <th class="text-center">Por devolver</th>
+                                            <th class="text-center">En elaboración</th>
+                                            <th class="text-center">Finalizado (firmado)</th>
+                                            <th class="text-center">Cancelado</th>
+                                            <th class="text-center">Productos devueltos</th>
                                             <th class="text-center">Días Acumulados</th>
                                             <th class="text-center">Promedio Días</th>
                                             <th class="text-center">Pases &gt; 30 Días</th>
@@ -429,8 +451,11 @@
                                             <th>Motivo de Salida</th>
                                             <th>Observaciones</th>
                                             <th class="text-center">Total Pases</th>
-                                            <th class="text-center">Pendientes</th>
-                                            <th class="text-center">Entregados</th>
+                                            <th class="text-center">Por devolver</th>
+                                            <th class="text-center">En elaboración</th>
+                                            <th class="text-center">Finalizado (firmado)</th>
+                                            <th class="text-center">Cancelado</th>
+                                            <th class="text-center">Productos devueltos</th>
                                             <th class="text-center">Días Acumulados</th>
                                             <th class="text-center">Promedio Días</th>
                                             <th class="text-center">Pases &gt; 30 Días</th>
@@ -444,7 +469,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </details>
 
         </div>
     </div>

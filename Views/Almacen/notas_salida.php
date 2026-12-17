@@ -3,297 +3,39 @@
 <?php require_once("Template/header_01.php"); ?>
 
 <!-- Theme Custom CSS -->
-<style>
-    .filter-box-container {
-        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-        border-radius: 12px;
-        padding: 1.5rem;
-        color: #fff;
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
-    }
-    .filter-label {
-        font-weight: 600;
-        font-size: 0.85rem;
-        color: #cbd5e1;
-        margin-bottom: 0.35rem;
-    }
-    .filter-control {
-        border-radius: 8px;
-        font-size: 0.9rem;
-        border: 2px solid #334155;
-        background-color: #0f172a;
-        color: #f8fafc;
-    }
-    .filter-control:focus {
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
-        background-color: #1e293b;
-        color: #fff;
-    }
-    .btn-filter-action {
-        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-        border: none;
-        color: white;
-        font-weight: 600;
-        padding: 0.6rem 1.2rem;
-        border-radius: 8px;
-        transition: all 0.2s ease;
-    }
-    .btn-filter-action:hover {
-        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-        color: white;
-        transform: translateY(-1px);
-    }
-    .btn-filter-clear {
-        border-radius: 8px;
-        font-weight: 500;
-        padding: 0.6rem 1.1rem;
-    }
-    .btn-preset-date {
-        font-size: 0.75rem;
-        padding: 0.2rem 0.6rem;
-        border-radius: 6px;
-        background: rgba(255, 255, 255, 0.1);
-        color: #cbd5e1;
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        transition: all 0.15s ease;
-    }
-    .btn-preset-date:hover {
-        background: #3b82f6;
-        color: #fff;
-        border-color: #3b82f6;
-    }
+<link rel="stylesheet" href="<?= assets(); ?>/app/css/lfm-modulo.css?v=<?= filemtime(__DIR__ . '/../../Assets/app/css/lfm-modulo.css'); ?>">
+<link rel="stylesheet" href="<?= assets(); ?>/app/css/almacen_notas_salida.css?v=<?= filemtime(__DIR__ . '/../../Assets/app/css/almacen_notas_salida.css'); ?>">
 
-    /* Estilos Tarjetas KPI */
-    .kpi-card {
-        border-radius: 10px;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-        border: 1px solid rgba(0,0,0,0.06);
-    }
-    .kpi-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
-    }
-    .kpi-icon {
-        font-size: 1.6rem;
-        width: 48px;
-        height: 48px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 12px;
-    }
-    .text-amount {
-        font-size: 1.35rem;
-        font-weight: 700;
-        line-height: 1.2;
-    }
-    .text-label {
-        font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        font-weight: 700;
-    }
-    .bg-primary-lighten { background-color: rgba(13, 110, 253, 0.08) !important; }
-    .bg-success-lighten { background-color: rgba(25, 135, 84, 0.08) !important; }
-    .bg-info-lighten { background-color: rgba(13, 202, 240, 0.08) !important; }
-    .bg-warning-lighten { background-color: rgba(255, 193, 7, 0.12) !important; }
-    .bg-danger-lighten { background-color: rgba(220, 53, 69, 0.08) !important; }
-    .bg-purple-lighten { background-color: rgba(111, 66, 193, 0.08) !important; }
 
-    /* Badges de Estatus */
-    .badge-status-contabilizada {
-        background-color: #10b981;
-        color: #ffffff;
-        font-weight: 700;
-        padding: 0.4rem 0.75rem;
-        border-radius: 20px;
-        font-size: 0.82rem;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
-    }
-    .badge-status-en-proceso {
-        background-color: #f59e0b;
-        color: #1e1b4b;
-        font-weight: 700;
-        padding: 0.4rem 0.75rem;
-        border-radius: 20px;
-        font-size: 0.82rem;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        box-shadow: 0 2px 6px rgba(245, 158, 11, 0.25);
-    }
-    .badge-status-cancelada {
-        background-color: #ef4444;
-        color: #ffffff;
-        font-weight: 700;
-        padding: 0.4rem 0.75rem;
-        border-radius: 20px;
-        font-size: 0.82rem;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        box-shadow: 0 2px 6px rgba(239, 68, 68, 0.25);
-    }
 
-    /* Tabla y Detalle */
-    #tableNotasSalida th, #tableNotasSalida td {
-        vertical-align: middle;
-    }
-    .selected-row {
-        background-color: rgba(59, 130, 246, 0.12) !important;
-        font-weight: 500;
-    }
-    .detail-card-header {
-        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        color: #fff;
-        padding: 0.9rem 1.25rem;
-        border-top-left-radius: 10px;
-        border-top-right-radius: 10px;
-    }
-    .signature-container {
-        border: 2px dashed #94a3b8;
-        border-radius: 8px;
-        background: #f8fafc;
-        position: relative;
-        touch-action: none;
-    }
-    .signature-img-preview {
-        max-height: 120px;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        background: #ffffff;
-        padding: 4px;
-    }
-</style>
 
 <!-- Header Admin 02 -->
 <?php require_once("Template/header_02.php"); ?>
 
 <!-- CONTENIDO DE VISTA -->
-<section role="main" class="content-body fondo-general">
-    <header class="page-header">
-        <h2><?= $data['page_form_title']; ?></h2>
-        <div class="right-wrapper text-end">
-            <ol class="breadcrumbs">
-                <li>
-                    <a href="<?= base_url(); ?>/inicio">
-                        <i class="bx bx-home-alt"></i>
-                    </a>
-                </li>
-                <li><span>Inicio</span></li>
-                <li><span><?= $data['page_breadcrumb']; ?></span></li>
-            </ol>
-            <div class="sidebar-right-toggle" style="cursor: default;"></div>
+<section role="main" class="content-body lfm-modulo notas-page">
+
+    <header class="page-header lfm-marca">
+        <div class="lfm-marco lfm-marca-interior">
+            <a class="lfm-marca-enlace" href="<?= htmlspecialchars(base_url(), ENT_QUOTES, 'UTF-8') ?>/inicio" aria-label="LFM Control, ir a Inicio">LFM Control</a>
+            <span class="lfm-ruta"><?= htmlspecialchars($data['page_breadcrumb'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span>
         </div>
     </header>
 
-    <!-- start: page -->
-    <div class="row">
-        <div class="col-12">
-
-            <!-- ======================================================== -->
-            <!-- 1. ENCABEZADO CON FILTROS DE INFORMACIÓN PARA EL JEFE    -->
-            <!-- ======================================================== -->
-            <div class="filter-box-container mb-4">
-                <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-                    <div class="d-flex align-items-center">
-                        <i class="fa-solid fa-filter text-primary fs-4 me-2"></i>
-                        <h4 class="m-0 text-white fw-bold">Filtros de Notas de Salida de Almacén</h4>
-                    </div>
-                    <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25 px-3 py-2" style="font-size: 0.85rem;">
-                        <i class="fa-solid fa-boxes-packing me-1"></i> Control de salidas que afectan inventarios y firmas de conformidad
-                    </span>
-                </div>
-
-                <form id="formFiltrosNotas" onsubmit="return false;">
+    <div class="lfm-marco">
+        <div class="lfm-contenido">
+            <header class="lfm-introduccion">
+                <h1><?= $data['page_form_title']; ?></h1>
+            </header>
+            <div class="lfm-panel">
+                <h2>Filtros</h2>
+                <p class="lfm-secundario mb-2">Busca por folio, documento, cliente, almacén, persona, estatus, firma, proyecto, orden de compra del cliente, factura, vendedor o producto (clave, CCN o descripción).</p>
+                <form id="formFiltrosNotas">
                     <div class="row g-2 align-items-end">
-
-                        <!-- Filtro Estatus -->
-                        <div class="col-md-2 col-sm-6">
-                            <label for="selectFiltroEstatus" class="filter-label">
-                                <i class="fa-solid fa-traffic-light me-1 text-warning"></i> Estatus:
-                            </label>
-                            <select id="selectFiltroEstatus" class="form-select filter-control">
-                                <option value="">-- Todos --</option>
-                                <option value="CONTABILIZADA">🟢 Contabilizada</option>
-                                <option value="EN PROCESO">🟡 En Proceso</option>
-                                <option value="CANCELADA">🔴 Cancelada</option>
-                            </select>
-                        </div>
-
-                        <!-- Filtro Firma Digital -->
-                        <div class="col-md-2 col-sm-6">
-                            <label for="selectFiltroFirma" class="filter-label">
-                                <i class="fa-solid fa-signature me-1 text-info"></i> Firma Digital:
-                            </label>
-                            <select id="selectFiltroFirma" class="form-select filter-control">
-                                <option value="">-- Todas --</option>
-                                <option value="CON_FIRMA">✅ Con Firma Registrada</option>
-                                <option value="SIN_FIRMA">⏳ Pendientes de Firma</option>
-                            </select>
-                        </div>
-
-                        <!-- Filtro Almacén Origen -->
-                        <div class="col-md-3 col-sm-6">
-                            <label for="selectFiltroAlmacen" class="filter-label">
-                                <i class="fa-solid fa-warehouse me-1 text-primary"></i> Almacén Origen:
-                            </label>
-                            <select id="selectFiltroAlmacen" class="form-select filter-control">
-                                <option value="">-- Todos los Almacenes --</option>
-                                <?php if (!empty($data['almacenes'])): ?>
-                                    <?php foreach ($data['almacenes'] as $alm): ?>
-                                        <option value="<?= htmlspecialchars($alm['ccvealmacen']); ?>">
-                                            <?= htmlspecialchars($alm['cdscalmacen']); ?> (<?= htmlspecialchars($alm['ccvealmacen']); ?>)
-                                        </option>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                            </select>
-                        </div>
-
-                        <!-- Filtro Cliente / Destino -->
-                        <div class="col-md-3 col-sm-6">
-                            <label for="txtFiltroCliente" class="filter-label">
-                                <i class="fa-solid fa-building me-1 text-info"></i> Cliente / Destino:
-                            </label>
-                            <input type="text" 
-                                   id="txtFiltroCliente" 
-                                   class="form-control filter-control" 
-                                   placeholder="Escriba cliente o razón social..." 
-                                   list="datalistClientesNotas" 
-                                   autocomplete="off">
-                            <datalist id="datalistClientesNotas">
-                                <?php if (!empty($data['clientes'])): ?>
-                                    <?php foreach ($data['clientes'] as $cli): ?>
-                                        <option value="<?= htmlspecialchars($cli['nombre_cliente']); ?>">
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                            </datalist>
-                        </div>
-
-                        <!-- Filtro Tipo de Documento -->
-                        <div class="col-md-2 col-sm-6">
-                            <label for="selectFiltroTipoDocto" class="filter-label">
-                                <i class="fa-solid fa-file-lines me-1 text-secondary"></i> Tipo Documento:
-                            </label>
-                            <select id="selectFiltroTipoDocto" class="form-select filter-control">
-                                <option value="">-- Todos --</option>
-                                <?php if (!empty($data['tipos_docto'])): ?>
-                                    <?php foreach ($data['tipos_docto'] as $td): ?>
-                                        <option value="<?= htmlspecialchars($td['id']); ?>">
-                                            <?= htmlspecialchars($td['nombre']); ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                            </select>
-                        </div>
 
                         <!-- Fecha Desde -->
                         <div class="col-md-3 col-sm-6">
-                            <label for="txtFiltroFechaInicio" class="filter-label">
+                            <label for="txtFiltroFechaInicio" class="form-label">
                                 <i class="fa-regular fa-calendar me-1 text-info"></i> Fecha Salida Desde:
                             </label>
                             <input type="date" id="txtFiltroFechaInicio" class="form-control filter-control">
@@ -301,7 +43,7 @@
 
                         <!-- Fecha Hasta -->
                         <div class="col-md-3 col-sm-6">
-                            <label for="txtFiltroFechaFin" class="filter-label">
+                            <label for="txtFiltroFechaFin" class="form-label">
                                 <i class="fa-regular fa-calendar-check me-1 text-info"></i> Fecha Salida Hasta:
                             </label>
                             <input type="date" id="txtFiltroFechaFin" class="form-control filter-control">
@@ -309,30 +51,20 @@
 
                         <!-- Búsqueda General -->
                         <div class="col-md-4 col-sm-8">
-                            <label for="txtFiltroBusqueda" class="filter-label">
-                                <i class="fa-solid fa-magnifying-glass me-1 text-info"></i> Folio, Documento Salida / PO, Persona:
+                            <label for="txtFiltroBusqueda" class="form-label">
+                                <i class="fa-solid fa-magnifying-glass me-1 text-info"></i> Buscar notas de salida
                             </label>
-                            <input type="text" id="txtFiltroBusqueda" class="form-control filter-control" placeholder="Ej. NS-0001-00004, PO450..., Armando...">
+                            <input type="text" id="txtFiltroBusqueda" class="form-control filter-control" maxlength="200" placeholder="Nota, cliente, proyecto, orden, factura, vendedor o producto…">
                         </div>
 
                         <!-- Botones de Acción -->
                         <div class="col-md-2 col-sm-4 d-flex gap-2">
-                            <button type="button" id="btnAplicarFiltros" class="btn btn-filter-action flex-grow-1" title="Aplicar filtros">
+                            <button type="submit" id="btnAplicarFiltros" class="btn btn-primary lfm-btn-action lfm-btn-action--primary flex-grow-1" title="Aplicar filtros">
                                 <i class="fa-solid fa-magnifying-glass me-1"></i> Filtrar
                             </button>
-                            <button type="button" id="btnLimpiarFiltros" class="btn btn-secondary btn-filter-clear" title="Limpiar todos los filtros">
+                            <button type="button" id="btnLimpiarFiltros" class="btn btn-outline-secondary lfm-btn-action lfm-btn-action--quiet" title="Limpiar todos los filtros">
                                 <i class="fa-solid fa-rotate-left"></i>
                             </button>
-                        </div>
-
-                        <!-- Presets rápidos de fechas -->
-                        <div class="col-12 mt-2 pt-1 border-top border-secondary border-opacity-25 d-flex align-items-center gap-1 flex-wrap">
-                            <small class="text-white-50 me-2"><i class="fa-regular fa-clock me-1"></i> Accesos rápidos de fecha:</small>
-                            <button type="button" class="btn btn-preset-date" onclick="aplicarPresetFecha('hoy')">Hoy</button>
-                            <button type="button" class="btn btn-preset-date" onclick="aplicarPresetFecha('semana')">Esta Semana</button>
-                            <button type="button" class="btn btn-preset-date" onclick="aplicarPresetFecha('mes')">Este Mes</button>
-                            <button type="button" class="btn btn-preset-date" onclick="aplicarPresetFecha('30dias')">Últimos 30 días</button>
-                            <button type="button" class="btn btn-preset-date" onclick="aplicarPresetFecha('anio')">Todo el Año</button>
                         </div>
 
                     </div>
@@ -342,125 +74,62 @@
             <!-- ======================================================== -->
             <!-- 2. DASHBOARD KPI: INDICADORES CLAVE DE DESEMPEÑO         -->
             <!-- ======================================================== -->
-            <div class="row mb-4" id="panel_kpis">
-                <div class="form-group col-12 mb-3">
-                    <div class="border-bottom pb-2 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                        <p class="mb-0 fw-semibold text-primary" style="font-size: 1.05rem;">
-                            <i class="fa-regular fa-chart-simple me-2 text-secondary"></i> Indicadores de Control de Salidas de Almacén
-                        </p>
-                        <span class="badge bg-light text-secondary border fw-normal" style="font-size: 0.82rem;">
-                            <i class="fa-solid fa-boxes-stacked text-primary me-1"></i> Afectación de Inventarios y Trazabilidad
-                        </span>
-                    </div>
+            <section id="panel_kpis">
+                <p class="notas-eyebrow mb-1">Control de salidas de almac&eacute;n</p>
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                    <h2 class="m-0 fw-bold">Resumen ejecutivo</h2>
                 </div>
-
-                <div class="row g-3" id="container_kpi_cards">
-                    <!-- KPI 1: Total Notas -->
-                    <div class="col-sm-6 col-xl-3">
-                        <div class="card kpi-card shadow-sm border-0 bg-primary-lighten h-100">
-                            <div class="card-body p-3 d-flex align-items-center">
-                                <div class="kpi-icon bg-primary text-white me-3">
-                                    <i class="fa-solid fa-file-invoice"></i>
-                                </div>
-                                <div>
-                                    <div class="text-label text-primary">Total Salidas</div>
-                                    <div class="text-amount text-dark" id="kpi_total_notas">0</div>
-                                    <small class="text-muted">Notas de salida</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- KPI 2: Contabilizadas (Afectan Inventario) -->
-                    <div class="col-sm-6 col-xl-3">
-                        <div class="card kpi-card shadow-sm border-0 bg-success-lighten h-100 border-start border-4 border-success">
-                            <div class="card-body p-3 d-flex align-items-center">
-                                <div class="kpi-icon bg-success text-white me-3" style="background-color: #10b981 !important;">
-                                    <i class="fa-solid fa-check-double"></i>
-                                </div>
-                                <div>
-                                    <div class="text-label text-success">Contabilizadas</div>
-                                    <div class="text-amount text-dark" id="kpi_contabilizadas">0</div>
-                                    <small class="text-success fw-bold">🟢 Afectaron Inventario</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- KPI 3: En Proceso -->
-                    <div class="col-sm-6 col-xl-2">
-                        <div class="card kpi-card shadow-sm border-0 bg-warning-lighten h-100 border-start border-4 border-warning">
-                            <div class="card-body p-3 d-flex align-items-center">
-                                <div class="kpi-icon bg-warning text-dark me-2" style="background-color: #f59e0b !important; color: #fff !important;">
-                                    <i class="fa-solid fa-hourglass-half"></i>
-                                </div>
-                                <div>
-                                    <div class="text-label text-dark">En Proceso</div>
-                                    <div class="text-amount text-dark" id="kpi_en_proceso">0</div>
-                                    <small class="text-warning fw-bold" style="color: #b45309 !important;">🟡 Pendientes</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- KPI 4: Canceladas -->
-                    <div class="col-sm-6 col-xl-2">
-                        <div class="card kpi-card shadow-sm border-0 bg-danger-lighten h-100 border-start border-4 border-danger">
-                            <div class="card-body p-3 d-flex align-items-center">
-                                <div class="kpi-icon bg-danger text-white me-2" style="background-color: #ef4444 !important;">
-                                    <i class="fa-solid fa-ban"></i>
-                                </div>
-                                <div>
-                                    <div class="text-label text-danger">Canceladas</div>
-                                    <div class="text-amount text-danger" id="kpi_canceladas">0</div>
-                                    <small class="text-danger fw-bold">🔴 Anuladas</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- KPI 5: Firmadas vs Pendientes de Firma -->
-                    <div class="col-sm-6 col-xl-2">
-                        <div class="card kpi-card shadow-sm border-0 bg-info-lighten h-100">
-                            <div class="card-body p-3 d-flex align-items-center">
-                                <div class="kpi-icon bg-info text-white me-2">
-                                    <i class="fa-solid fa-signature"></i>
-                                </div>
-                                <div>
-                                    <div class="text-label text-info">Con Firma</div>
-                                    <div class="text-amount text-dark" id="kpi_con_firma">0</div>
-                                    <small class="text-muted"><span id="kpi_pendientes_firma" class="text-warning fw-bold">0</span> sin firmar</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div id="container_kpi_cards">
+                    <article class="executive-kpi executive-kpi-open">
+                        <div class="executive-kpi-top"><h4><button type="button" data-kpi-nota="total_notas" aria-controls="tableNotasSalida" aria-pressed="false" aria-describedby="kpi_total_notas">Total Salidas</button></h4><i class="fa-solid fa-list" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-value lfm-kpi-valor" id="kpi_total_notas">0</div>
+                        <span class="executive-kpi-caption">Todos los almacenes</span>
+                    </article>
+                    <article class="executive-kpi executive-kpi-soon">
+                        <div class="executive-kpi-top"><h4><button type="button" data-kpi-nota="en_proceso" aria-controls="tableNotasSalida" aria-pressed="false" aria-describedby="kpi_en_proceso">En proceso</button></h4><i class="fa-solid fa-clock" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-value lfm-kpi-valor" id="kpi_en_proceso">0</div>
+                        <span class="executive-kpi-caption">Pendientes de contabilizar</span>
+                    </article>
+                    <article class="executive-kpi executive-kpi-complete">
+                        <div class="executive-kpi-top"><h4><button type="button" data-kpi-nota="contabilizadas" aria-controls="tableNotasSalida" aria-pressed="false" aria-describedby="kpi_contabilizadas">Contabilizadas</button></h4><i class="fa-solid fa-check-double" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-value lfm-kpi-valor" id="kpi_contabilizadas">0</div>
+                        <span class="executive-kpi-caption">Afectaron inventario</span>
+                    </article>
+                    <article class="executive-kpi executive-kpi-late">
+                        <div class="executive-kpi-top"><h4><button type="button" data-kpi-nota="canceladas" aria-controls="tableNotasSalida" aria-pressed="false" aria-describedby="kpi_canceladas">Canceladas</button></h4><i class="fa-solid fa-ban" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-value lfm-kpi-valor" id="kpi_canceladas">0</div>
+                        <span class="executive-kpi-caption">Notas canceladas</span>
+                    </article>
+                    <article class="executive-kpi executive-kpi-open">
+                        <div class="executive-kpi-top"><h4><button type="button" data-kpi-nota="con_firma" aria-controls="tableNotasSalida" aria-pressed="false" aria-describedby="kpi_con_firma">Con firma</button></h4><i class="fa-solid fa-signature" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-value lfm-kpi-valor" id="kpi_con_firma">0</div>
+                        <span class="executive-kpi-caption">Recepción firmada</span>
+                    </article>
+                    <article class="executive-kpi executive-kpi-soon">
+                        <div class="executive-kpi-top"><h4><button type="button" data-kpi-nota="pendientes_firma" aria-controls="tableNotasSalida" aria-pressed="false" aria-describedby="kpi_pendientes_firma">Sin firma</button></h4><i class="fa-solid fa-pen" aria-hidden="true"></i></div>
+                        <div class="executive-kpi-value lfm-kpi-valor" id="kpi_pendientes_firma">0</div>
+                        <span class="executive-kpi-caption">Pendientes de firma</span>
+                    </article>
                 </div>
-            </div>
+            </section>
 
-            <!-- ======================================================== -->
-            <!-- 3. RESUMEN Y ANÁLISIS EJECUTIVO PARA JEFE DE ALMACÉN    -->
-            <!-- ======================================================== -->
-            <div class="card shadow-sm border-0 mb-4">
-                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <div class="d-flex align-items-center">
-                        <i class="fa-solid fa-chart-line text-primary me-2 fs-5"></i>
-                        <h5 class="m-0 fw-bold text-dark">Monitoreo Ejecutivo para el Jefe de Almacén</h5>
-                    </div>
-                    <div>
-                        <span class="badge bg-warning-lighten text-dark border border-warning px-3 py-1 fw-bold" id="badge_alertas_almacen">
+            <details class="lfm-panel" id="analisisNotas">
+                <summary class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="fw-bold me-auto"><i class="fa-solid fa-chart-line me-2 text-primary" aria-hidden="true"></i>Notas de salida contabilizadas y pendientes</span>
+                    <span class="badge bg-warning-lighten text-dark border border-warning px-3 py-1 fw-bold" id="badge_alertas_almacen">
                             <i class="fa-solid fa-bell me-1 text-warning"></i> 0 Salidas Requieren Atención
                         </span>
-                    </div>
-                </div>
-                <div class="card-body p-3">
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </summary>
+                <div class="pt-3">
                     <div class="row g-3">
                         <!-- Clientes / Destinos con Más Salidas -->
                         <div class="col-md-4 col-sm-6">
                             <div class="p-3 bg-light rounded border h-100">
-                                <h6 class="fw-bold text-primary mb-2 border-bottom pb-1" style="font-size: 0.85rem;">
-                                    <i class="fa-solid fa-building me-1 text-secondary"></i> Clientes / Destinos con Más Movimiento
+                                <h6 class="fw-bold text-primary mb-2 border-bottom pb-1">
+                                    <i class="fa-solid fa-building me-1 text-secondary"></i> Clientes y destinos con más movimientos
                                 </h6>
-                                <ul class="list-unstyled mb-0" id="list_top_clientes_notas" style="font-size: 0.85rem;">
+                                <ul class="list-unstyled mb-0" id="list_top_clientes_notas">
                                     <li class="text-muted fst-italic">Cargando datos...</li>
                                 </ul>
                             </div>
@@ -469,10 +138,10 @@
                         <!-- Almacenes Emisores -->
                         <div class="col-md-4 col-sm-6">
                             <div class="p-3 bg-light rounded border h-100">
-                                <h6 class="fw-bold text-primary mb-2 border-bottom pb-1" style="font-size: 0.85rem;">
-                                    <i class="fa-solid fa-warehouse me-1 text-secondary"></i> Almacenes con Mayor Emisión
+                                <h6 class="fw-bold text-primary mb-2 border-bottom pb-1">
+                                    <i class="fa-solid fa-warehouse me-1 text-secondary"></i> Almacenes con mayor emisión
                                 </h6>
-                                <ul class="list-unstyled mb-0" id="list_top_almacenes_notas" style="font-size: 0.85rem;">
+                                <ul class="list-unstyled mb-0" id="list_top_almacenes_notas">
                                     <li class="text-muted fst-italic">Cargando datos...</li>
                                 </ul>
                             </div>
@@ -481,39 +150,43 @@
                         <!-- Salidas Pendientes de Atención (Sin firma o en proceso) -->
                         <div class="col-md-4 col-sm-12">
                             <div class="p-3 bg-light rounded border h-100">
-                                <h6 class="fw-bold text-danger mb-2 border-bottom pb-1" style="font-size: 0.85rem;">
-                                    <i class="fa-solid fa-triangle-exclamation me-1 text-danger"></i> Salidas Pendientes de Firma o Proceso
+                                <h6 class="fw-bold text-danger mb-2 border-bottom pb-1">
+                                    <i class="fa-solid fa-triangle-exclamation me-1 text-danger"></i> Pendientes de firma o en proceso · 4 más recientes
                                 </h6>
-                                <ul class="list-unstyled mb-0" id="list_alertas_notas" style="font-size: 0.85rem;">
+                                <ul class="list-unstyled mb-0" id="list_alertas_notas">
                                     <li class="text-muted fst-italic">Cargando datos...</li>
                                 </ul>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </details>
 
             <!-- ======================================================== -->
             <!-- 4. LISTADO PRINCIPAL DE NOTAS DE SALIDA (DATATABLES)    -->
             <!-- ======================================================== -->
-            <section class="card card-featured card-featured-primary shadow-sm mb-4">
-                <header class="card-header d-flex justify-content-between align-items-center py-3 flex-wrap gap-2">
+            <section class="lfm-panel">
+                <header class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                     <h2 class="card-title m-0">
                         <i class="fa-solid fa-boxes-stacked me-2 text-primary"></i> <?= $data['page_card_title']; ?>
                     </h2>
-                    <span class="badge bg-light text-muted border">
+                    <div class="d-flex align-items-center gap-2">
+                        <span id="estadoKpiNotas" role="status"></span>
+                        <button type="button" id="quitarKpiNotas" class="btn lfm-btn-action lfm-btn-action--quiet" hidden>Quitar filtro</button>
+                    </div>
+                    <span class="lfm-secundario">
                         <i class="fa-solid fa-hand-pointer me-1"></i> Haga clic en cualquier fila para ver el desglose inferior
                     </span>
                 </header>
 
-                <div class="p-4 card-body">
+                <div class="p-0">
                     <div class="table-responsive">
                         <table class="table table-bordered table-striped table-hover width-full" id="tableNotasSalida">
-                            <thead class="table-dark">
+                            <thead>
                                 <tr>
                                     <!-- Requerimiento 2: Dos columnas al inicio -->
                                     <th class="text-center" style="width: 135px;">Estatus</th>
-                                    <th class="text-center" style="width: 120px;">Opciones</th>
+                                    <th class="text-center" style="width: 180px;">Opciones</th>
 
                                     <!-- Datos de la Salida -->
                                     <th class="text-center" style="width: 110px;">Folio</th>
@@ -538,12 +211,12 @@
             <!-- ======================================================== -->
             <!-- 5. PANEL DE DETALLE INFERIOR DE LA NOTA SELECCIONADA    -->
             <!-- ======================================================== -->
-            <div id="panelDetalleNota" class="card shadow-sm border-0 mb-4" style="display: none;">
+            <div id="panelDetalleNota" class="lfm-panel" style="display: none;">
                 <div class="detail-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div class="d-flex align-items-center">
                         <i class="fa-solid fa-file-invoice text-warning fs-5 me-2"></i>
                         <h5 class="m-0 text-white fw-bold">
-                            Detalle de la Nota de Salida: <span id="det_folio_title" class="badge bg-primary fs-6 ms-1">-</span>
+                            Detalle de la Nota de Salida: <span id="det_folio_title" class="badge bg-primary ms-1">-</span>
                         </h5>
                     </div>
                     <div class="d-flex align-items-center gap-2">
@@ -554,7 +227,7 @@
                         </button>
                     </div>
                 </div>
-                <div class="card-body p-4 bg-white">
+                <div class="pt-3">
                     <div class="row g-4">
                         <!-- Columna Izquierda: Datos Generales -->
                         <div class="col-lg-7">
@@ -562,7 +235,7 @@
                                 <h6 class="fw-bold text-primary mb-3 border-bottom pb-2">
                                     <i class="fa-solid fa-circle-info me-1"></i> Información General de la Salida de Almacén
                                 </h6>
-                                <div class="row g-2" style="font-size: 0.9rem;">
+                                <div class="row g-2">
                                     <div class="col-sm-6">
                                         <span class="text-muted fw-semibold">Folio Nota:</span>
                                         <div id="det_folio" class="fw-bold text-dark">-</div>
@@ -614,11 +287,11 @@
                                     <h6 class="fw-bold text-primary mb-3 border-bottom pb-2">
                                         <i class="fa-solid fa-signature me-1"></i> Estado de la Firma Digital de Recibido
                                     </h6>
-                                    <div class="mb-2" style="font-size: 0.9rem;">
+                                    <div class="mb-2">
                                         <span class="text-muted fw-semibold">Persona / Receptor:</span>
                                         <div id="det_persona_recibe" class="fw-bold text-dark">-</div>
                                     </div>
-                                    <div class="mb-3" style="font-size: 0.9rem;">
+                                    <div class="mb-3">
                                         <span class="text-muted fw-semibold">Fecha y Hora de Firma:</span>
                                         <div id="det_fecha_firma" class="fw-bold text-dark">-</div>
                                     </div>
@@ -643,7 +316,7 @@
                                 <div class="card-body p-0">
                                     <div class="table-responsive">
                                         <table class="table table-sm table-striped table-bordered mb-0" id="tableDetallePartidasNota">
-                                            <thead class="table-dark">
+                                            <thead>
                                                 <tr>
                                                     <th class="text-center" style="width: 40px;">#</th>
                                                     <th class="text-center" style="width: 100px;">Clave</th>
@@ -677,7 +350,7 @@
 <!-- ======================================================== -->
 <!-- MODAL: REGISTRAR FIRMA DIGITAL DE SALIDA DE ALMACÉN      -->
 <!-- ======================================================== -->
-<div class="modal fade" id="modalRegistrarFirmaNota" tabindex="-1" aria-labelledby="modalFirmaNotaTitle" aria-hidden="true" data-bs-backdrop="static">
+<div class="modal fade notas-modal" id="modalRegistrarFirmaNota" tabindex="-1" aria-labelledby="modalFirmaNotaTitle" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content shadow-lg border-0">
             <div class="modal-header bg-dark text-white">
@@ -692,7 +365,7 @@
 
                     <!-- Resumen de la Nota -->
                     <div class="p-3 bg-white rounded border mb-3">
-                        <div class="row g-2" style="font-size: 0.88rem;">
+                        <div class="row g-2">
                             <div class="col-sm-4">
                                 <span class="text-muted fw-semibold">Folio:</span>
                                 <div id="modal_folio_nota" class="fw-bold text-primary">-</div>
@@ -718,11 +391,11 @@
 
                     <!-- Materiales / Partidas a Entregar -->
                     <div class="mb-3">
-                        <label class="form-label fw-bold text-dark mb-1" style="font-size: 0.9rem;">
+                        <label class="form-label mb-1">
                             <i class="fa-solid fa-boxes-stacked text-secondary me-1"></i> Partidas Incluidas en esta Salida:
                         </label>
                         <div class="table-responsive bg-white rounded border" style="max-height: 150px; overflow-y: auto;">
-                            <table class="table table-sm table-bordered mb-0" style="font-size: 0.82rem;">
+                            <table class="table table-sm table-bordered mb-0">
                                 <thead class="table-light sticky-top">
                                     <tr>
                                         <th class="text-center" style="width: 40px;">#</th>
@@ -743,7 +416,7 @@
                         <label for="selectUsuarioRecibeNota" class="form-label fw-bold text-dark">
                             <i class="fa-solid fa-user-check text-success me-1"></i> Usuario / Persona que Recibe la Mercancía: <span class="text-danger">*</span>
                         </label>
-                        <select id="selectUsuarioRecibeNota" class="form-select form-select-md shadow-sm" style="width: 100%; font-size: 0.95rem;" required>
+                        <select id="selectUsuarioRecibeNota" class="form-select form-select-md shadow-sm" style="width: 100%;" required>
                             <option value="">-- Seleccionar usuario del sistema que recibe --</option>
                             <option value="__OTRO__">✍️ [OTRO] Escribir nombre de receptor externo / cliente...</option>
                             <?php if (!empty($data['usuarios_sistema'])): ?>

@@ -16,7 +16,9 @@ var lastYNota = 0;
 
 document.addEventListener("DOMContentLoaded", function () {
     // 1. Inicializar DataTables Principal
+    iniciarFiltrosKpiNotas();
     initDataTableNotas();
+    if (typeof menu !== 'undefined') validaPermisoExportar(menu);
 
     // 2. Inicializar Signature Pad para Notas
     initSignaturePadNota();
@@ -24,57 +26,11 @@ document.addEventListener("DOMContentLoaded", function () {
     // 3. Inicializar selector de Usuario Recibe
     initSelectUsuarioRecibeNota();
 
-    // 4. Eventos de Filtros
-    const btnAplicar = document.getElementById('btnAplicarFiltros');
-    if (btnAplicar) {
-        btnAplicar.addEventListener('click', function (e) {
-            e.preventDefault();
-            ejecutarBusquedaNotas();
-        });
-    }
-
-    const btnLimpiar = document.getElementById('btnLimpiarFiltros');
-    if (btnLimpiar) {
-        btnLimpiar.addEventListener('click', function (e) {
-            e.preventDefault();
-            limpiarFiltrosNotas();
-        });
-    }
-
-    // Auto-búsqueda en selects
-    ['selectFiltroEstatus', 'selectFiltroFirma', 'selectFiltroAlmacen', 'selectFiltroTipoDocto'].forEach(function (id) {
-        const el = document.getElementById(id);
-        if (el) {
-            el.addEventListener('change', function () {
-                ejecutarBusquedaNotas();
-            });
-        }
+    document.getElementById('formFiltrosNotas').addEventListener('submit', event => {
+        event.preventDefault();
+        ejecutarBusquedaNotas();
     });
-
-    // Enter y cambio en input de cliente
-    const txtCliente = document.getElementById('txtFiltroCliente');
-    if (txtCliente) {
-        txtCliente.addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                ejecutarBusquedaNotas();
-            }
-        });
-        txtCliente.addEventListener('change', function () {
-            ejecutarBusquedaNotas();
-        });
-    }
-
-    // Enter en input de búsqueda libre
-    const txtBusqueda = document.getElementById('txtFiltroBusqueda');
-    if (txtBusqueda) {
-        txtBusqueda.addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                ejecutarBusquedaNotas();
-            }
-        });
-    }
+    document.getElementById('btnLimpiarFiltros').addEventListener('click', limpiarFiltrosNotas);
 
     // Botón borrar firma en modal
     const btnBorrarFirma = document.getElementById('btnLimpiarCanvasFirmaNota');
@@ -114,6 +70,10 @@ function initDataTableNotas() {
         destroy: true,
         processing: true,
         serverSide: false,
+        buttons: [
+            { extend: 'excelHtml5', title: 'Notas de salida', exportOptions: { modifier: { selected: null } } },
+            { extend: 'colvis', postfixButtons: ['colvisRestore'] }
+        ],
         responsive: true,
         order: [[3, "desc"], [2, "desc"]], // Ordenar por fecha desc, luego folio desc
         iDisplayLength: 10,
@@ -187,10 +147,10 @@ function initDataTableNotas() {
 
                     return `
                         <div class="btn-group align-items-center" role="group">
-                            <button type="button" class="btn btn-sm btn-primary py-1 px-2 me-1" 
+                            <button type="button" class="btn btn-sm nota-ver-detalle me-1" 
                                     onclick="cargarDetalleNota(${row.id}); event.stopPropagation();" 
                                     title="Ver Detalle de Partidas y Salida">
-                                <i class="fa-solid fa-eye"></i>
+                                <i class="fa-regular fa-eye" aria-hidden="true"></i> Ver Detalle
                             </button>
                             ${btnFirmar}
                         </div>
@@ -218,7 +178,7 @@ function initDataTableNotas() {
             {
                 data: 'tipo_docto_almacen',
                 render: function (data) {
-                    return `<small class="fw-semibold text-secondary"><i class="fa-solid fa-file-lines me-1"></i>${htmlEncode(data || 'Salida')}</small>`;
+                    return `<small class="fw-semibold text-body"><i class="fa-solid fa-file-lines me-1"></i>${htmlEncode(data || 'Salida')}</small>`;
                 }
             },
             {
@@ -248,7 +208,7 @@ function initDataTableNotas() {
                 render: function (data, type, row) {
                     const sol = data ? `<div><small class="text-muted">Sol:</small> <strong>${htmlEncode(data)}</strong></div>` : '';
                     const ent = row.usuario_entrega_nombre ? `<div><small class="text-muted">Ent:</small> ${htmlEncode(row.usuario_entrega_nombre)}</div>` : '';
-                    return `<div style="font-size: 0.85rem;">${sol || '-'}${ent}</div>`;
+                    return `<div>${sol || '-'}${ent}</div>`;
                 }
             },
             {
@@ -257,7 +217,7 @@ function initDataTableNotas() {
                     const tieneFirma = (parseInt(row.tiene_firma) === 1);
                     if (tieneFirma) {
                         const nombre = data || row.usuario_recibe_nombre || 'Registrado';
-                        const fch = row.fch_usuario_recibe ? `<br><small class="text-muted" style="font-size:0.75rem;">${row.fch_usuario_recibe}</small>` : '';
+                        const fch = row.fch_usuario_recibe ? `<br><small class="text-muted">${row.fch_usuario_recibe}</small>` : '';
                         return `<div><span class="badge bg-success bg-opacity-15 text-success border border-success px-2 py-1"><i class="fa-solid fa-signature me-1"></i>${htmlEncode(nombre)}</span>${fch}</div>`;
                     }
                     return `<span class="badge bg-warning bg-opacity-15 text-dark border border-warning px-2 py-1"><i class="fa-solid fa-clock me-1"></i>Pendiente</span>`;
@@ -296,65 +256,98 @@ function initDataTableNotas() {
 
 function obtenerValoresFiltrosNotas() {
     return {
-        estatus: $('#selectFiltroEstatus').val() || '',
-        estatus_firma: $('#selectFiltroFirma').val() || '',
-        almacen: $('#selectFiltroAlmacen').val() || '',
-        cliente: $('#txtFiltroCliente').val() || '',
-        tipo_docto: $('#selectFiltroTipoDocto').val() || '',
         fecha_inicio: $('#txtFiltroFechaInicio').val() || '',
         fecha_fin: $('#txtFiltroFechaFin').val() || '',
         busqueda: $('#txtFiltroBusqueda').val() || ''
     };
 }
 
+let filtroKpiNotas = 'pendientes_firma';
+let valorKpiNota = '';
+
+// Mismos criterios que getKpisNotasSalida. Sin firma solo cuenta notas no canceladas.
+function coincideKpiNota(nota) {
+    switch (filtroKpiNotas) {
+        case 'folio': return String(nota.id) === valorKpiNota;
+        case 'cliente': return nota.estatus === 'CONTABILIZADA' &&
+            (nota.nombre_cliente || 'PÚBLICO GENERAL') === valorKpiNota;
+        case 'almacen': return nota.estatus === 'CONTABILIZADA' &&
+            (nota.almacen_origen || nota.ccvealmacen) === valorKpiNota;
+        case 'en_proceso': return nota.estatus === 'EN PROCESO';
+        case 'contabilizadas': return nota.estatus === 'CONTABILIZADA';
+        case 'canceladas': return nota.estatus === 'CANCELADA';
+        case 'con_firma': return Number(nota.tiene_firma) === 1;
+        case 'pendientes_firma': return nota.estatus !== 'CANCELADA' && Number(nota.tiene_firma) === 0;
+        default: return true;
+    }
+}
+
+function seleccionarKpiNota(clave, grupo = '') {
+    valorKpiNota = grupo;
+    filtroKpiNotas = clave;
+    const todos = clave === 'total_notas';
+    document.querySelectorAll('[data-kpi-nota]').forEach(boton => {
+        const activo = boton.dataset.kpiNota === clave && (boton.dataset.grupo || '') === grupo;
+        boton.setAttribute('aria-pressed', String(activo));
+        if (activo) document.getElementById('estadoKpiNotas').textContent =
+            todos ? '' : 'Filtro rápido: ' + (clave === 'folio' ? 'Folio: ' + boton.textContent.trim() : grupo
+                ? 'Contabilizadas · ' + (clave === 'cliente' ? 'Cliente: ' : 'Almacén: ') + grupo
+                : boton.textContent.trim());
+    });
+    document.getElementById('quitarKpiNotas').hidden = todos;
+}
+
+function iniciarFiltrosKpiNotas() {
+    $.fn.dataTable.ext.search.push((settings, data, index, nota) =>
+        settings.nTable.id !== 'tableNotasSalida' || coincideKpiNota(nota));
+    seleccionarKpiNota(filtroKpiNotas);
+    // El análisis se vuelve a generar con cada consulta.
+    document.querySelector('.notas-page').addEventListener('click', event => {
+        const boton = event.target.closest('[data-kpi-nota], #quitarKpiNotas');
+        if (!boton) return;
+        const clave = boton.dataset.kpiNota;
+        const grupo = boton.dataset.grupo || '';
+        if (!clave || (clave === filtroKpiNotas && grupo === valorKpiNota)) {
+            seleccionarKpiNota('total_notas');
+        } else {
+            seleccionarKpiNota(clave, grupo);
+        }
+        cerrarPanelDetalleNota();
+        // Una búsqueda local previa podría ocultar la nota elegida.
+        if (filtroKpiNotas === 'folio') {
+            tableNotas.search('');
+            tableNotas.columns().search('');
+            $(tableNotas.table().header()).find('.lfm-dt-filters input, .lfm-dt-filters select').val('');
+        }
+        tableNotas.draw();
+        requestAnimationFrame(() => {
+            const panel = document.getElementById('tableNotasSalida').closest('.lfm-panel');
+            let margen = 12;
+            document.querySelectorAll('header.header, .notas-page > .page-header').forEach(barra => {
+                if (['fixed', 'sticky'].includes(getComputedStyle(barra).position)) {
+                    margen = Math.max(margen, barra.getBoundingClientRect().bottom + 12);
+                }
+            });
+            const fila = filtroKpiNotas === 'folio' ? tableNotas.row({ search: 'applied' }).node() : null;
+            const destino = fila && fila.getBoundingClientRect().bottom - panel.getBoundingClientRect().top > window.innerHeight - margen
+                ? fila : panel;
+            window.scrollTo({
+                top: Math.max(0, window.scrollY + destino.getBoundingClientRect().top - margen),
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+            });
+        });
+    });
+}
+
 function ejecutarBusquedaNotas() {
+    seleccionarKpiNota('total_notas');
     if (tableNotas) {
-        tableNotas.ajax.reload(null, false);
+        tableNotas.ajax.reload();
     }
 }
 
 function limpiarFiltrosNotas() {
     document.getElementById('formFiltrosNotas').reset();
-    $('#selectFiltroEstatus').val('');
-    $('#selectFiltroFirma').val('');
-    $('#selectFiltroAlmacen').val('');
-    $('#selectFiltroTipoDocto').val('');
-    $('#txtFiltroCliente').val('');
-    $('#txtFiltroFechaInicio').val('');
-    $('#txtFiltroFechaFin').val('');
-    $('#txtFiltroBusqueda').val('');
-
-    ejecutarBusquedaNotas();
-}
-
-function aplicarPresetFecha(tipo) {
-    const hoy = new Date();
-    const formatoFecha = (d) => d.toISOString().split('T')[0];
-
-    let inicio = '';
-    let fin = formatoFecha(hoy);
-
-    if (tipo === 'hoy') {
-        inicio = fin;
-    } else if (tipo === 'semana') {
-        const diaSemana = hoy.getDay() || 7; // 1 = Lunes
-        const primerDia = new Date(hoy);
-        primerDia.setDate(hoy.getDate() - diaSemana + 1);
-        inicio = formatoFecha(primerDia);
-    } else if (tipo === 'mes') {
-        const primerDiaMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
-        inicio = formatoFecha(primerDiaMes);
-    } else if (tipo === '30dias') {
-        const hace30 = new Date(hoy);
-        hace30.setDate(hoy.getDate() - 30);
-        inicio = formatoFecha(hace30);
-    } else if (tipo === 'anio') {
-        const primerDiaAnio = new Date(hoy.getFullYear(), 0, 1);
-        inicio = formatoFecha(primerDiaAnio);
-    }
-
-    $('#txtFiltroFechaInicio').val(inicio);
-    $('#txtFiltroFechaFin').val(fin);
     ejecutarBusquedaNotas();
 }
 
@@ -392,14 +385,16 @@ function actualizarAnalisisNotas(analisis) {
     if (analisis.top_clientes && analisis.top_clientes.length > 0) {
         analisis.top_clientes.forEach(function (c) {
             listClientes.append(`
-                <li class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                <li class="border-bottom"><button type="button" class="d-flex w-100 justify-content-between align-items-center py-1"
+                    data-kpi-nota="cliente" data-grupo="${htmlEncode(c.nombre)}"
+                    aria-controls="tableNotasSalida" aria-pressed="false">
                     <span class="text-truncate me-2 fw-semibold" title="${htmlEncode(c.nombre)}">${htmlEncode(c.nombre)}</span>
-                    <span class="badge bg-primary rounded-pill">${c.notas} salidas</span>
-                </li>
+                    <span class="badge bg-primary rounded-pill">${c.notas} ${c.notas === 1 ? 'contabilizada' : 'contabilizadas'}</span>
+                </button></li>
             `);
         });
     } else {
-        listClientes.append('<li class="text-muted fst-italic py-1">Sin movimientos registrados</li>');
+        listClientes.append('<li class="text-muted fst-italic py-1">Sin notas contabilizadas</li>');
     }
 
     // Top Almacenes
@@ -408,15 +403,19 @@ function actualizarAnalisisNotas(analisis) {
     if (analisis.top_almacenes && analisis.top_almacenes.length > 0) {
         analisis.top_almacenes.forEach(function (a) {
             listAlmacenes.append(`
-                <li class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                <li class="border-bottom"><button type="button" class="d-flex w-100 justify-content-between align-items-center py-1"
+                    data-kpi-nota="almacen" data-grupo="${htmlEncode(a.nombre)}"
+                    aria-controls="tableNotasSalida" aria-pressed="false">
                     <span class="text-truncate me-2 fw-semibold" title="${htmlEncode(a.nombre)}">${htmlEncode(a.nombre)}</span>
-                    <span class="badge bg-secondary rounded-pill">${a.notas} salidas</span>
-                </li>
+                    <span class="badge bg-secondary rounded-pill">${a.notas} ${a.notas === 1 ? 'contabilizada' : 'contabilizadas'}</span>
+                </button></li>
             `);
         });
     } else {
-        listAlmacenes.append('<li class="text-muted fst-italic py-1">Sin movimientos registrados</li>');
+        listAlmacenes.append('<li class="text-muted fst-italic py-1">Sin notas contabilizadas</li>');
     }
+
+
 
     // Salidas que requieren atención
     const listAlertas = $('#list_alertas_notas');
@@ -425,9 +424,11 @@ function actualizarAnalisisNotas(analisis) {
         analisis.alertas_atencion.forEach(function (al) {
             const motivo = (parseInt(al.tiene_firma) === 0) ? 'Sin firma' : 'En proceso';
             listAlertas.append(`
-                <li class="d-flex justify-content-between align-items-center py-1 border-bottom" style="cursor: pointer;" onclick="cargarDetalleNota(${al.id})">
+                <li class="d-flex justify-content-between align-items-center py-1 border-bottom">
                     <div>
-                        <strong class="text-primary">${al.folio}</strong>
+                        <button type="button" class="text-primary fw-semibold text-decoration-underline"
+                            data-kpi-nota="folio" data-grupo="${htmlEncode(String(al.id))}"
+                            aria-controls="tableNotasSalida" aria-pressed="false">${htmlEncode(al.folio)}</button>
                         <small class="text-muted d-block">${htmlEncode(al.cliente)}</small>
                     </div>
                     <div class="text-end">
@@ -439,6 +440,11 @@ function actualizarAnalisisNotas(analisis) {
         });
     } else {
         listAlertas.append('<li class="text-success fw-semibold py-1"><i class="fa-solid fa-circle-check me-1"></i> ¡Todas las salidas al día con firma!</li>');
+    }
+    if (filtroKpiNotas === 'folio' && !(analisis.alertas_atencion || []).some(al => String(al.id) === valorKpiNota)) {
+        seleccionarKpiNota('total_notas');
+    } else {
+        seleccionarKpiNota(filtroKpiNotas, valorKpiNota);
     }
 }
 
@@ -538,15 +544,15 @@ function cargarDetalleNota(id) {
                     tbody.append(`
                         <tr>
                             <td class="text-center fw-bold">${idx++}</td>
-                            <td class="text-center font-monospace">${htmlEncode(p.clave || '-')}</td>
-                            <td class="text-center font-monospace text-primary fw-bold">${htmlEncode(p.ccn || '-')}</td>
+                            <td class="text-center">${htmlEncode(p.clave || '-')}</td>
+                            <td class="text-center text-primary fw-bold">${htmlEncode(p.ccn || '-')}</td>
                             <td>${htmlEncode(p.descripcion || '-')}</td>
                             <td class="text-center fw-bold text-dark">${cant}</td>
                             <td class="text-center text-muted">${htmlEncode(p.unidad || 'pza')}</td>
                             <td class="text-center">${htmlEncode(p.lote || '-')}</td>
                             <td class="text-center">${htmlEncode(p.serie || '-')}</td>
-                            <td class="text-end font-monospace">$${costo.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
-                            <td class="text-end font-monospace fw-bold">$${imp.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
+                            <td class="text-end">$${costo.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
+                            <td class="text-end fw-bold">$${imp.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
                         </tr>
                     `);
                 });

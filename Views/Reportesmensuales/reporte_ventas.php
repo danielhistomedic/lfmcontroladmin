@@ -88,7 +88,7 @@
                     <div class="col-sm-6 col-xl-3">
                         <div class="card h-100 ventas-kpi shadow rounded-3 <?= $colorClass; ?><?= str_starts_with($kpi[0], 'Declinados') ? ' ventas-abrir-declinados' : ($kpi[0] === 'Pedidos Colocados en el Período' ? ' ventas-abrir-colocados' : ''); ?>" <?php if (str_starts_with($kpi[0], 'Declinados')): ?>role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modal-declinados-ventas" aria-haspopup="dialog" aria-controls="modal-declinados-ventas" aria-label="Ver lista de proyectos declinados" <?php elseif ($kpi[0] === 'Pedidos Colocados en el Período'): ?>role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#modal-colocados-financiero" aria-haspopup="dialog" aria-controls="modal-colocados-financiero" aria-label="Ver resumen financiero de pedidos colocados" <?php endif; ?>>
                             <div class="card-body">
-                                <div class="text-muted mb-2"><?= $esc($kpi[0]); ?></div>
+                                <div class="text-muted mb-2"><?= $esc($kpi[0]); ?><i class="lfm-kpi-icono fa-solid <?= str_starts_with($kpi[0], 'Declinados') ? 'fa-circle-xmark' : ($kpi[0] === 'Pedidos Colocados en el Período' ? 'fa-cart-shopping' : 'fa-file-lines'); ?>" aria-hidden="true"></i></div>
                                 <div class="ventas-valor"><?= $esc($kpi[1]); ?></div>
                                 <?php if ($kpi[0] === 'Pedidos Cotizados en el Período'): ?>
                                     <small class="text-muted d-block">Proyectos del período: <?= $esc($report['cantidades']['cotizacion_cliente_periodo']); ?></small>
@@ -115,7 +115,7 @@
                 <div class="col-12 col-md-3">
                     <div class="card h-100 ventas-kpi ventas-kpi-critico shadow rounded-3 ventas-abrir-declinados" role="button" tabindex="0" data-lista="interna_sin_cliente" data-bs-toggle="modal" data-bs-target="#modal-declinados-ventas" aria-haspopup="dialog" aria-controls="modal-declinados-ventas" aria-label="Ver proyectos con cotización interna sin cotización a cliente">
                         <div class="card-body">
-                            <div class="text-muted mb-2">Proyectos con cotización interna sin cotización a cliente</div>
+                            <div class="text-muted mb-2">Proyectos con cotización interna sin cotización a cliente<i class="lfm-kpi-icono fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>
                             <div class="ventas-valor"><?= $esc($report['cantidades']['interna_sin_cliente']); ?></div>
                             <small class="text-muted">Proyectos de los meses seleccionados no declinados, con cotización interna enviada y sin cotización a cliente enviada vinculada</small>
                         </div>

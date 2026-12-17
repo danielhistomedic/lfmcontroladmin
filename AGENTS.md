@@ -23,7 +23,9 @@ Reutilizar `Template/font_family.php`, `Assets/app/css/font-family.css` y sus va
 Aplicar el [estándar del menú lateral](.agents/rules/controlesforms.md#menu-lateral) en todos los módulos actuales y nuevos, con o sin la nueva plantilla. Usar MS Reference Sans Serif a 14 px para Panel de Administración, 12 px para menús y submenús y 11 px para la versión.
 
 ## Escala de la nueva plantilla
-En todos los módulos actuales y nuevos con `.lfm-modulo`, usar MS Reference Sans Serif con Arial y sans-serif como alternativas. Aplicar 11 px y peso 500 a etiquetas de formulario, 12 px a contenido, campos, botones, pestañas, textos de tarjetas, tablas y paginación, y 14 px a títulos y cifras de indicadores. Esta escala prevalece sobre las medidas generales de texto. Conservar iconos, dimensiones funcionales y estados.
+En todos los módulos actuales y nuevos con `.lfm-modulo`, usar MS Reference Sans Serif con Arial y sans-serif como alternativas. Aplicar 11 px y peso 500 a etiquetas de formulario, 12 px a contenido, campos, botones, pestañas, textos de tarjetas, tablas y paginación, 14 px a títulos de sección y 18 px con peso 700 a cifras de tarjetas KPI. Esta escala prevalece sobre las medidas generales de texto. Conservar iconos, dimensiones funcionales y estados.
+
+Aplicar el [diseño general de tarjetas KPI](.agents/rules/controlesforms.md#tarjetas-kpi) en todos los módulos actuales y nuevos, con o sin la nueva plantilla.
 
 ## Login
 Aplicar el [diseño estándar del Login](.agents/rules/controlesforms.md#login) en toda actualización de acceso o de sus estilos compartidos. Usar la nueva plantilla con título de 14 px, texto y acciones de 12 px y etiquetas de 11 px con peso 500. Preservar Recordarme y el flujo de sesión.

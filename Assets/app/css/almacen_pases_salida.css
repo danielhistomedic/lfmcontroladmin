@@ -288,7 +288,7 @@ html.dark :is(.pases-page, .pases-modal) :is(.badge.bg-danger, .badge.bg-danger-
     }
 
 .pases-page .lfm-marco { min-width: 0; }
-.pases-page #container_kpi_cards { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 12px; }
+.pases-page #container_kpi_cards { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
 .pases-page .executive-eyebrow { text-transform: uppercase; letter-spacing: .06em; color: var(--lfm-secundario); }
 .pases-page .executive-scope { padding: 6px 12px; background: var(--lfm-panel); border: 1px solid var(--lfm-borde); border-radius: 20px; }
 .pases-page .executive-kpi {
@@ -299,7 +299,7 @@ html.dark :is(.pases-page, .pases-modal) :is(.badge.bg-danger, .badge.bg-danger-
 .pases-page .executive-kpi-top { display: flex; justify-content: space-between; align-items: start; gap: 4px; }
 .pases-page .executive-kpi-top h4 { margin: 0; }
 .pases-page .executive-kpi-top i { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; color: var(--exec-tone); background: var(--lfm-panel); font-size: 16px; }
-.pases-page .executive-kpi-value { font-size: var(--font-highlight); font-weight: 700; color: var(--exec-tone); overflow-wrap: anywhere; }
+.pases-page #panel_kpis .executive-kpi-value { line-height: 1.4 !important; letter-spacing: normal !important; font-weight: 700; color: var(--exec-tone); overflow-wrap: anywhere; }
 .pases-page .executive-kpi-caption { margin-top: auto; color: var(--lfm-secundario); }
 .pases-page .executive-kpi-open { --exec-tone: #075985; --exec-surface: #f0f7fc; }
 .pases-page #badge_total_urgentes { white-space: normal; }
@@ -313,10 +313,12 @@ html.dark :is(.pases-page, .pases-modal) :is(.badge.bg-danger, .badge.bg-danger-
 .pases-page #tablePasesSalida .btn-group { align-items: center; }
 .pases-modal { --font-body: 12px; font-size: var(--font-body); --font-family-base: "MS Reference Sans Serif", Arial, sans-serif; --font-family-report: var(--font-family-base); --lfm-label-font-size: 11px; --lfm-label-font-weight: 500; --lfm-control-font-size: 12px; }
 @layer lfm-dt-controls {
-    :is(.pases-page,.pases-modal) :is(h1,h2,h3,h5,h6,.executive-kpi-value) { font-size: 14px !important; line-height: 1.4 !important; letter-spacing: normal !important; }
+    :is(.pases-page,.pases-modal) :is(h1,h2,h3,h5,h6) { font-size: 14px !important; line-height: 1.4 !important; letter-spacing: normal !important; }
     :is(.pases-page,.pases-modal) :is(h4,small,.small,.btn,.badge,td,th,.nav-link,.invalid-feedback) { font-size: 12px !important; }
 }
-@media(max-width: 1399px) { .pases-page #container_kpi_cards { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+.pases-page .pase-grupo { grid-column: 1 / -1; margin: 4px 0 0; }
+.pases-page #panel_kpis [data-kpi="total_pases"][aria-pressed="true"] { outline: 2px solid var(--lfm-activo); }
+@media(max-width: 1100px) { .pases-page #container_kpi_cards { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width: 767px) { .pases-page #container_kpi_cards { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width: 420px) { .pases-page #container_kpi_cards { grid-template-columns: 1fr; } }
 .pases-page #panel_kpis .executive-kpi-late { --exec-tone: #8b3540; --exec-surface: #fff4f5; }
@@ -436,3 +438,28 @@ html.dark #modalVisorEvidencias {
 .pases-page .pase-kpi:hover::after { box-shadow: inset 0 0 0 1px var(--exec-tone); }
 .pases-page .pase-kpi[aria-pressed="true"]::after { box-shadow: inset 0 0 0 2px var(--exec-tone); }
 .pases-page .pase-kpi:focus-visible::after { outline: 2px solid var(--lfm-activo); outline-offset: 2px; }
+
+.pases-page .pase-atajo {
+    background: transparent;
+    border: 0;
+    border-radius: 5px;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    padding-inline: 3px;
+}
+.pases-page .pase-atajo:is(:hover, [aria-pressed="true"]) {
+    background: var(--lfm-fondo);
+    color: var(--lfm-activo);
+}
+.pases-page .pase-atajo[aria-pressed="true"] { box-shadow: inset 3px 0 var(--lfm-activo); }
+.pases-page .pase-atajo:focus-visible { outline: 2px solid var(--lfm-activo); }
+#quitarFiltroAnalisis[hidden] { display: none !important; }
+#quitarFiltroAnalisis { white-space: normal; overflow-wrap: anywhere; height: auto; }
+
+:is(#analisisPases, #reportesPases) > summary { cursor: pointer; list-style: none; color: var(--lfm-texto); }
+:is(#analisisPases, #reportesPases) > summary::-webkit-details-marker { display: none; }
+:is(#analisisPases, #reportesPases) > summary:focus-visible { outline: 2px solid var(--lfm-activo); outline-offset: 4px; }
+:is(#analisisPases, #reportesPases) .titulo-analisis { font-size: 14px; }
+:is(#analisisPases, #reportesPases) .flecha-analisis { color: var(--lfm-activo); margin-left: auto; }
+:is(#analisisPases, #reportesPases)[open] .flecha-analisis { transform: rotate(180deg); }

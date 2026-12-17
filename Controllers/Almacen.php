@@ -102,7 +102,7 @@ class Almacen extends Controllers
             //Call Vista
             $this->views->getView($this, "productos", $data);
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, self::prefijo_msj_error));
+            getLoggerSystem()->error(getMensajeError($th));
         }
     }
 
@@ -181,7 +181,7 @@ class Almacen extends Controllers
             // Call Vista
             $this->views->getView($this, "inventario", $data);
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, self::prefijo_msj_error));
+            getLoggerSystem()->error(getMensajeError($th));
         }
     }
 
@@ -260,7 +260,7 @@ class Almacen extends Controllers
             ], JSON_UNESCAPED_UNICODE);
             die();
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, self::prefijo_msj_error));
+            getLoggerSystem()->error(getMensajeError($th));
             echo json_encode(['status' => false, 'msg' => 'Error al procesar la solicitud.', 'data' => []], JSON_UNESCAPED_UNICODE);
             die();
         }
@@ -292,7 +292,7 @@ class Almacen extends Controllers
             ], JSON_UNESCAPED_UNICODE);
             die();
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, self::prefijo_msj_error));
+            getLoggerSystem()->error(getMensajeError($th));
             echo json_encode(['status' => false, 'results' => []], JSON_UNESCAPED_UNICODE);
             die();
         }
@@ -457,7 +457,7 @@ class Almacen extends Controllers
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             die();
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, self::prefijo_msj_error));
+            getLoggerSystem()->error(getMensajeError($th));
             echo json_encode(['status' => false, 'msg' => 'Error al procesar la solicitud.'], JSON_UNESCAPED_UNICODE);
             die();
         }
@@ -529,15 +529,14 @@ class Almacen extends Controllers
             // JS de la página
             $data['page_functions_js'] = !empty($menu['js']) ? $menu['js'] : 'almacen_reservados.js';
 
-            // Obtener lista de almacenes y clientes para filtros
+            // Obtener clientes para el filtro
             $almacenModel = new AlmacenModel();
-            $data['almacenes'] = $almacenModel->getAlmacenes();
             $data['clientes']  = $almacenModel->getClientesConReservas();
 
             // Call Vista
             $this->views->getView($this, "reservados", $data);
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, self::prefijo_msj_error));
+            getLoggerSystem()->error(getMensajeError($th));
         }
     }
 
@@ -563,8 +562,10 @@ class Almacen extends Controllers
             $antiguedad = $_POST['antiguedad'] ?? $_GET['antiguedad'] ?? '';
 
             $almacenModel = new AlmacenModel();
-            $arrReservas = $almacenModel->getReservadosData($clienteId, $almacen, $antiguedad);
-            $arrKpis     = $almacenModel->getKpisReservados($clienteId, $almacen);
+            $busqueda = $_POST['busqueda'] ?? $_GET['busqueda'] ?? '';
+            $busqueda = is_string($busqueda) ? mb_substr(trim($busqueda), 0, 200, 'UTF-8') : '';
+            $arrReservas = $almacenModel->getReservadosData($clienteId, $almacen, $antiguedad, $busqueda);
+            $arrKpis     = $almacenModel->getKpisReservados($clienteId, $almacen, $busqueda);
 
             $arrData = [];
             foreach ($arrReservas as $row) {
@@ -655,7 +656,7 @@ class Almacen extends Controllers
             ], JSON_UNESCAPED_UNICODE);
             die();
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, self::prefijo_msj_error));
+            getLoggerSystem()->error(getMensajeError($th));
             echo json_encode(['status' => false, 'msg' => 'Error al procesar la solicitud.', 'data' => []], JSON_UNESCAPED_UNICODE);
             die();
         }
@@ -814,7 +815,7 @@ class Almacen extends Controllers
         } catch (\Throwable $th) {
             if (isset($tempPath) && is_file($tempPath)) unlink($tempPath);
             if (isset($backupPath) && $backupPath && is_file($backupPath)) unlink($backupPath);
-            getLoggerSystem()->error(getMensajeError($th, self::prefijo_msj_error));
+            getLoggerSystem()->error(getMensajeError($th));
             echo json_encode(['status' => false, 'msg' => 'Error inesperado al rotar la imagen.'], JSON_UNESCAPED_UNICODE);
             die();
         }
@@ -902,7 +903,7 @@ class Almacen extends Controllers
             // Call Vista
             $this->views->getView($this, "pases_salida", $data);
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, self::prefijo_msj_error));
+            getLoggerSystem()->error(getMensajeError($th));
         }
     }
 
@@ -947,7 +948,7 @@ class Almacen extends Controllers
             ], JSON_UNESCAPED_UNICODE);
             die();
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, self::prefijo_msj_error));
+            getLoggerSystem()->error(getMensajeError($th));
             echo json_encode(['status' => false, 'msg' => 'Error al procesar la consulta.', 'data' => []], JSON_UNESCAPED_UNICODE);
             die();
         }
@@ -997,7 +998,7 @@ class Almacen extends Controllers
             ], JSON_UNESCAPED_UNICODE);
             die();
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, self::prefijo_msj_error));
+            getLoggerSystem()->error(getMensajeError($th));
             echo json_encode(['status' => false, 'msg' => 'Error al obtener el detalle del pase.'], JSON_UNESCAPED_UNICODE);
             die();
         }
@@ -1066,8 +1067,8 @@ class Almacen extends Controllers
                 die();
             }
 
-            if ($pase['estatus'] === 'CANCELADO') {
-                echo json_encode(['status' => false, 'msg' => 'No es posible registrar entrega en un pase cancelado.'], JSON_UNESCAPED_UNICODE);
+            if ($pase['codigo_estatus'] >= 2) {
+                echo json_encode(['status' => false, 'msg' => 'No se puede registrar una entrega en un pase cancelado o devuelto.'], JSON_UNESCAPED_UNICODE);
                 die();
             }
 
@@ -1099,7 +1100,7 @@ class Almacen extends Controllers
             if (function_exists('getLoggerSystem')) {
                 $logger = getLoggerSystem();
                 if ($logger && is_object($logger)) {
-                    $logger->error(getMensajeError($th, self::prefijo_msj_error));
+                    $logger->error(getMensajeError($th));
                 }
             }
             echo json_encode(['status' => false, 'msg' => 'Error al registrar entrega: ' . $th->getMessage()], JSON_UNESCAPED_UNICODE);
@@ -1141,7 +1142,7 @@ class Almacen extends Controllers
             ], JSON_UNESCAPED_UNICODE);
             die();
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, self::prefijo_msj_error));
+            getLoggerSystem()->error(getMensajeError($th));
             echo json_encode(['status' => false, 'msg' => 'Error al consultar adjuntos.', 'adjuntos' => []], JSON_UNESCAPED_UNICODE);
             die();
         }
@@ -1177,7 +1178,7 @@ class Almacen extends Controllers
             ], JSON_UNESCAPED_UNICODE);
             die();
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, self::prefijo_msj_error));
+            getLoggerSystem()->error(getMensajeError($th));
             echo json_encode(['status' => false, 'msg' => 'Error al generar los reportes.'], JSON_UNESCAPED_UNICODE);
             die();
         }
@@ -1258,15 +1259,12 @@ class Almacen extends Controllers
 
             // Catálogos para filtros
             $almacenModel = new AlmacenModel();
-            $data['almacenes']        = $almacenModel->getAlmacenes();
-            $data['clientes']         = $almacenModel->getClientesNotasSalida();
-            $data['tipos_docto']      = $almacenModel->getTiposDoctoAlmacen();
             $data['usuarios_sistema'] = $almacenModel->getUsuariosSistema();
 
             // Call Vista
             $this->views->getView($this, "notas_salida", $data);
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, self::prefijo_msj_error));
+            getLoggerSystem()->error(getMensajeError($th));
         }
     }
 
@@ -1300,8 +1298,8 @@ class Almacen extends Controllers
 
             $almacenModel = new AlmacenModel();
             $arrNotas     = $almacenModel->getNotasSalidaData($filtros);
-            $arrKpis      = $almacenModel->getKpisNotasSalida($filtros);
-            $arrAnalisis  = $almacenModel->getAnalisisNotasSalida($filtros);
+            $arrKpis      = $almacenModel->getKpisNotasSalida($filtros, $arrNotas);
+            $arrAnalisis  = $almacenModel->getAnalisisNotasSalida($filtros, $arrNotas);
 
             echo json_encode([
                 'status'          => true,
@@ -1312,7 +1310,7 @@ class Almacen extends Controllers
             ], JSON_UNESCAPED_UNICODE);
             die();
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, self::prefijo_msj_error));
+            getLoggerSystem()->error(getMensajeError($th));
             echo json_encode(['status' => false, 'msg' => 'Error al procesar la consulta.', 'data' => []], JSON_UNESCAPED_UNICODE);
             die();
         }
@@ -1347,7 +1345,7 @@ class Almacen extends Controllers
             ], JSON_UNESCAPED_UNICODE);
             die();
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, self::prefijo_msj_error));
+            getLoggerSystem()->error(getMensajeError($th));
             echo json_encode(['status' => false, 'msg' => 'Error al obtener el detalle de la nota de salida.'], JSON_UNESCAPED_UNICODE);
             die();
         }
@@ -1441,7 +1439,7 @@ class Almacen extends Controllers
                 die();
             }
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, self::prefijo_msj_error));
+            getLoggerSystem()->error(getMensajeError($th));
             echo json_encode(['status' => false, 'msg' => 'Error al registrar la firma digital.'], JSON_UNESCAPED_UNICODE);
             die();
         }

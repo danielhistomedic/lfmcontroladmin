@@ -10,7 +10,7 @@ Revisar datatable-style.css y select2-style.css donde estén cargados. No asumir
 
 <a id="tipografia-estandar"></a>
 ## Fuente estándar para todos los módulos
-En todos los módulos actuales y nuevos con `.lfm-modulo`, usar MS Reference Sans Serif con Arial y sans-serif como alternativas. Aplicar 11 px y peso 500 a etiquetas de formulario, 12 px a contenido, campos, botones, pestañas, textos de tarjetas, tablas y paginación, y 14 px a títulos y cifras de indicadores. Esta escala prevalece sobre las medidas generales de texto. Conservar iconos, dimensiones funcionales y estados. Reutilizar las variables de lfm-modulo.css. Revisar también detalle, estados, adjuntos y contenido generado por JavaScript. Las etiquetas internas de la barra de DataTables usan 12 px.
+En todos los módulos actuales y nuevos con `.lfm-modulo`, usar MS Reference Sans Serif con Arial y sans-serif como alternativas. Aplicar 11 px y peso 500 a etiquetas de formulario, 12 px a contenido, campos, botones, pestañas, textos de tarjetas, tablas y paginación, 14 px a títulos de sección y 18 px con peso 700 a cifras de tarjetas KPI. Esta escala prevalece sobre las medidas generales de texto. Conservar iconos, dimensiones funcionales y estados. Reutilizar las variables de lfm-modulo.css. Revisar también detalle, estados, adjuntos y contenido generado por JavaScript. Las etiquetas internas de la barra de DataTables usan 12 px.
 
 Todos los módulos actuales y nuevos con `.lfm-modulo` usan `"MS Reference Sans Serif", Arial, sans-serif`. La hoja compartida `Assets/app/css/lfm-modulo.css` define en esa raíz tanto `--font-family-base` como `--font-family-report`. Aplicar esta familia también a controles dinámicos, modales y cabeceras flotantes de la vista, incluso si se montan fuera de la raíz. Fuera de la nueva plantilla se conserva la familia general del portal, salvo en el menú lateral compartido.
 
@@ -59,6 +59,26 @@ Usar como referencia las pestañas de los reportes por cliente y vendedor de Alm
 En tema claro, la activa lleva texto azul institucional sobre blanco y la inactiva, texto gris sobre fondo grisáceo. En oscuro, reutilizar los valores del tema de `Assets/app/css/lfm-modulo.css`. Los iconos heredan el color de la pestaña. Eliminar los bordes superior y laterales y reservar el mismo espacio inferior en ambos estados para evitar saltos.
 
 Al cambiar de pestaña, comprobar que solo la opción del panel visible tenga `.active` y `aria-selected="true"`. Las demás conservan `aria-selected="false"` y siguen disponibles. Mantener el foco visible, la navegación por teclado y la asociación entre pestaña y panel. Verificar ambos temas y la alineación de las tablas al alternar paneles.
+
+<a id="tarjetas-kpi"></a>
+## Tarjetas KPI — estándar general del proyecto
+
+Aplicar a todos los módulos actuales y nuevos, con o sin la nueva plantilla. La referencia visual es el resumen ejecutivo de Pases de Salida en `Assets/app/css/almacen_pases_salida.css`. Conservar la familia tipográfica de cada vista y reutilizar estilos compartidos sin depender de identificadores de ese módulo.
+
+- Colocar el nombre del indicador arriba a la izquierda y el icono de 16 px a la derecha, centrado en un recuadro de 30 × 30 px con radio de 8 px. Usar 12 px para el nombre y la descripción secundaria, alineada al pie.
+- Usar Proyecto de Venta como referencia para el tamaño de las cifras y reutilizar la clase `lfm-kpi-valor` de `font-family.css` en tarjetas nuevas. Mostrar la cifra a 18 px, peso 700, interlineado 1.4 y espaciado normal. Permitir el ajuste de cantidades largas sin recortar importes ni unidades.
+- Aplicar fondo suave, borde de 1 px, borde superior de 3 px del color de la cifra y del icono, radio de 10 px, relleno de 14 px, separación interna de 8 px y sombra suave.
+- Distribuir hasta cuatro tarjetas por fila con separación de 12 px. Usar dos columnas hasta 1100 px y una hasta 420 px. Ajustar la distribución al espacio disponible y agrupar indicadores relacionados.
+- Usar los siguientes pares de color de acento y fondo. Identificar siempre el significado con texto.
+
+| Significado | Claro | Oscuro |
+| --- | --- | --- |
+| Total o información | #075985 / #f0f7fc | #9ad7f4 / #203448 |
+| Atención o pendiente | #75560b / #fff9eb | #ead69b / #383427 |
+| Completado o en tiempo | #146c43 / #eaf6ef | #b7dfc6 / #243d32 |
+| Crítico o vencido | #8b3540 / #fff4f5 | #edbac3 / #382a36 |
+
+Cuando la tarjeta filtre datos, usar un botón accesible en toda su superficie, foco visible, borde interior activo de 2 px y `aria-pressed`. Verificar en ambos temas que el conteo corresponda al filtro. Mantener las tarjetas informativas sin interacción y respetar los cálculos y permisos de cada módulo.
 
 ## Formularios y acciones
 En las DataTables de la nueva plantilla, aplicar el [estándar compacto de Ver Detalle](datatables.md#ver-detalle) a las acciones de fila de módulos actuales y nuevos. Su altura mínima es de 28 px y el texto usa 12 px con peso 400. Esta excepción prevalece sobre las medidas generales de botones.

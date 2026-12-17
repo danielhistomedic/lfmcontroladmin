@@ -1,2 +1,3 @@
 [2026-12-16T10:42:45.526213-06:00] lfmcontrol.WARNING: Usuario o contraseña no válidos. [] []
 [2026-12-16T10:42:50.237382-06:00] lfmcontrol.WARNING: Usuario o contraseña no válidos. [] []
+[2026-12-16T15:32:16.037741-06:00] lfmcontrol.ERROR: mensaje: SQLSTATE[HY000]: General error: 2006 MySQL server has gone away, archivo: C:\xampp\htdocs\lfm_admin\Libraries\Core\Mysql.php, linea: 126, codigo: HY000 [] []

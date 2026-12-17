@@ -172,7 +172,7 @@ class AlmacenModel extends Mysql
                 return is_array($arrResponse) ? $arrResponse : [];
             }
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
+            getLoggerSystem()->error(getMensajeError($th));
             return [];
         }
     }
@@ -283,7 +283,7 @@ class AlmacenModel extends Mysql
             $arrResponse = $this->select($sql, []);
             return is_array($arrResponse) ? $arrResponse : [];
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
+            getLoggerSystem()->error(getMensajeError($th));
             return [];
         }
     }
@@ -312,7 +312,7 @@ class AlmacenModel extends Mysql
             $arrResponse = $this->select($sql, $arrValues);
             return is_array($arrResponse) ? $arrResponse : [];
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
+            getLoggerSystem()->error(getMensajeError($th));
             return [];
         }
     }
@@ -401,7 +401,7 @@ class AlmacenModel extends Mysql
             $arrResponse = $this->select($sql, $arrValues);
             return is_array($arrResponse) ? $arrResponse : [];
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
+            getLoggerSystem()->error(getMensajeError($th));
             return [];
         }
     }
@@ -450,9 +450,32 @@ class AlmacenModel extends Mysql
             $arrResponse = $this->select($sql, $arrValues);
             return is_array($arrResponse) ? $arrResponse : [];
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
+            getLoggerSystem()->error(getMensajeError($th));
             return [];
         }
+    }
+
+    /** Comparte la búsqueda entre detalle e indicadores sin duplicar reservas. */
+    private function filtroTextoReservas(string $texto, array &$valores): string
+    {
+        if ($texto === '') return '';
+        $patron = '%' . strtr($texto, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+        $valores['texto_cliente'] = $patron;
+        $valores['texto_pedido'] = $patron;
+
+        return " AND (EXISTS (
+                    SELECT 1 FROM cat_clientes cli
+                    WHERE cli.id = r.cliente_id
+                      AND CONCAT_WS(' ', cli.nombre_comercial, cli.razon_social) LIKE :texto_cliente ESCAPE '!'
+                ) OR EXISTS (
+                    SELECT 1 FROM tb_pedidos_cliente pc
+                    LEFT JOIN tb_ventas v ON v.id = pc.venta_id
+                    LEFT JOIN cat_medico vd ON vd.ccvemedico = v.ccveusuario_vendedor
+                    WHERE pc.id = r.pedido_cliente_id
+                      AND CONCAT_WS(' ', pc.num_orden_compra, v.proyecto_id, v.titulo, v.cliente_final,
+                                    v.ccveusuario_vendedor, vd.cnombre, vd.cpriapellido, vd.csegapellido)
+                          LIKE :texto_pedido ESCAPE '!'
+                )) ";
     }
 
     /**
@@ -461,9 +484,10 @@ class AlmacenModel extends Mysql
      * @param string $clienteId
      * @param string $almacen
      * @param string $antiguedad
+     * @param string $busqueda
      * @return array
      */
-    public function getReservadosData(string $clienteId = '', string $almacen = '', string $antiguedad = ''): array
+    public function getReservadosData(string $clienteId = '', string $almacen = '', string $antiguedad = '', string $busqueda = ''): array
     {
         try {
             $clienteId  = trim($clienteId);
@@ -517,6 +541,7 @@ class AlmacenModel extends Mysql
                     WHERE r.iActivo = 1 ";
 
             $arrValues = [];
+            $sql .= $this->filtroTextoReservas($busqueda, $arrValues);
 
             if ($clienteId !== '') {
                 if ($clienteId === '0' || $clienteId === 'sin_cliente') {
@@ -549,7 +574,7 @@ class AlmacenModel extends Mysql
             $arrResponse = $this->select($sql, $arrValues);
             return is_array($arrResponse) ? $arrResponse : [];
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
+            getLoggerSystem()->error(getMensajeError($th));
             return [];
         }
     }
@@ -559,9 +584,10 @@ class AlmacenModel extends Mysql
      * 
      * @param string $clienteId
      * @param string $almacen
+     * @param string $busqueda
      * @return array
      */
-    public function getKpisReservados(string $clienteId = '', string $almacen = ''): array
+    public function getKpisReservados(string $clienteId = '', string $almacen = '', string $busqueda = ''): array
     {
         try {
             $clienteId = trim($clienteId);
@@ -579,6 +605,7 @@ class AlmacenModel extends Mysql
                     WHERE r.iActivo = 1 ";
 
             $arrValues = [];
+            $sql .= $this->filtroTextoReservas($busqueda, $arrValues);
 
             if ($clienteId !== '') {
                 if ($clienteId === '0' || $clienteId === 'sin_cliente') {
@@ -597,7 +624,7 @@ class AlmacenModel extends Mysql
             $arrResponse = $this->selectModel($sql, $arrValues);
             return is_array($arrResponse) ? $arrResponse : [];
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
+            getLoggerSystem()->error(getMensajeError($th));
             return [];
         }
     }
@@ -622,7 +649,7 @@ class AlmacenModel extends Mysql
             $arrResponse = $this->select($sql, []);
             return is_array($arrResponse) ? $arrResponse : [];
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
+            getLoggerSystem()->error(getMensajeError($th));
             return [];
         }
     }
@@ -630,6 +657,24 @@ class AlmacenModel extends Mysql
     // ==================================================================
     // [ MÓDULO: PASES DE SALIDA ]
     // ==================================================================
+
+    private const KPI_PASE = ['elaboracion', 'entregados', 'cancelados', 'devueltos'];
+
+    /** Conserva las claves AJAX y separa el estado del pase del retorno de sus partidas. */
+    private function clasificarPase(array $pase): array
+    {
+        $codigo = (int)$pase['enviado'];
+        $retornoCompleto = (int)$pase['total_partidas'] > 0
+            && (int)$pase['partidas_devueltas'] === (int)$pase['total_partidas'];
+        $pase['codigo_estatus'] = $codigo;
+        $pase['estatus'] = ['PENDIENTE', 'ENTREGADO', 'CANCELADO', 'DEVUELTO'][$codigo];
+        $pase['devuelto'] = $codigo === 3;
+        $pase['requiere_devolucion'] = (int)($codigo === 1 && !$retornoCompleto && strtoupper(trim($pase['calidad_salida'])) !== 'VENTA');
+        if (!$pase['requiere_devolucion']) {
+            $pase['dias_transcurridos'] = 0;
+        }
+        return $pase;
+    }
 
     /**
      * Obtiene el listado principal de Pases de Salida con filtros, cálculo de días y semáforo
@@ -668,23 +713,8 @@ class AlmacenModel extends Mysql
                         p.ccveusuariocancela,
                         p.fchregistrocancela,
                         IFNULL(p.motivo_cancela, '') AS motivo_cancela,
-                        CASE 
-                            WHEN p.fchregistrocancela IS NOT NULL THEN 'CANCELADO'
-                            WHEN (p.firma_recibe IS NOT NULL AND TRIM(p.firma_recibe) != '') OR p.enviado = 1 THEN 'ENTREGADO'
-                            ELSE 'PENDIENTE'
-                        END AS estatus,
                         COALESCE(DATE(p.fch_usuario_recibe), p.fecha) AS fecha_entrega,
-                        CASE 
-                            WHEN p.fchregistrocancela IS NOT NULL THEN 0
-                            WHEN UPPER(TRIM(p.calidad_salida)) != 'VENTA' THEN
-                                GREATEST(0, DATEDIFF(CURRENT_DATE, COALESCE(DATE(p.fch_usuario_recibe), p.fecha)))
-                            ELSE
-                                GREATEST(0, DATEDIFF(COALESCE(DATE(p.fch_usuario_recibe), DATE(p.fchregistroactualiza), CURRENT_DATE), p.fecha))
-                        END AS dias_transcurridos,
-                        CASE 
-                            WHEN UPPER(TRIM(p.calidad_salida)) != 'VENTA' AND p.fchregistrocancela IS NULL THEN 1
-                            ELSE 0
-                        END AS requiere_devolucion,
+                        GREATEST(0, DATEDIFF(CURRENT_DATE, COALESCE(DATE(p.fch_usuario_recibe), p.fecha))) AS dias_transcurridos,
                         (SELECT COUNT(*) FROM tb_pases_salida_detalle d WHERE d.pase_salida_id = p.id) AS total_partidas,
                         (SELECT COUNT(*) FROM tb_pases_salida_detalle d
                          WHERE d.pase_salida_id = p.id AND d.estatus = 1
@@ -713,15 +743,19 @@ class AlmacenModel extends Mysql
                 }
             }
 
-            // Filtro por Estatus
-            if (!empty($filtros['estatus'])) {
-                $estatus = strtoupper(trim($filtros['estatus']));
-                if ($estatus === 'CANCELADO') {
-                    $sql .= " AND p.fchregistrocancela IS NOT NULL ";
-                } elseif ($estatus === 'ENTREGADO') {
-                    $sql .= " AND p.fchregistrocancela IS NULL AND ((p.firma_recibe IS NOT NULL AND TRIM(p.firma_recibe) != '') OR p.enviado = 1) ";
-                } elseif ($estatus === 'PENDIENTE') {
-                    $sql .= " AND p.fchregistrocancela IS NULL AND (p.firma_recibe IS NULL OR TRIM(p.firma_recibe) = '') AND p.enviado = 0 ";
+            // Acepta los códigos del escritorio y las etiquetas anteriores del portal.
+            $estado = mb_strtoupper(trim((string)($filtros['estatus'] ?? '')), 'UTF-8');
+            if ($estado !== '') {
+                $codigo = match ($estado) {
+                    '0', 'EN ELABORACIÓN', 'PENDIENTE' => 0,
+                    '1', 'FINALIZADO (FIRMADO)', 'ENTREGADO' => 1,
+                    '2', 'CANCELADO' => 2,
+                    '3', 'PRODUCTOS DEVUELTOS', 'DEVUELTO' => 3,
+                    default => null,
+                };
+                if ($codigo !== null) {
+                    $sql .= " AND p.enviado = :estado_pase ";
+                    $arrValues['estado_pase'] = $codigo;
                 }
             }
 
@@ -753,7 +787,7 @@ class AlmacenModel extends Mysql
                 $arrValues['fecha_fin'] = $filtros['fecha_fin'];
             }
 
-            // EXISTS conserva una fila por pase aunque coincidan varias partidas.
+            // EXISTS conserva una fila por pase aunque coincidan varias órdenes o partidas.
             $texto = $filtros['busqueda'] ?? '';
             $texto = is_string($texto) ? mb_substr(trim($texto), 0, 200, 'UTF-8') : '';
             if ($texto !== '') {
@@ -766,6 +800,11 @@ class AlmacenModel extends Mysql
                         p.nombre_recibio_salida, p.calidad_salida, p.calidad_otros_especifique, p.observaciones)
                         LIKE :texto_pase ESCAPE '!'
                     OR EXISTS (
+                        SELECT 1 FROM tb_pedidos_cliente pc
+                        WHERE pc.venta_id = v.id AND pc.enviado = 1
+                          AND pc.num_orden_compra LIKE :texto_orden_cliente ESCAPE '!'
+                    )
+                    OR EXISTS (
                         SELECT 1 FROM tb_pases_salida_detalle d
                         LEFT JOIN tb_materiales m ON m.ccvematerial = d.ccvematerial
                         WHERE d.pase_salida_id = p.id
@@ -774,6 +813,7 @@ class AlmacenModel extends Mysql
                     )
                 ) ";
                 $arrValues['texto_pase'] = $patron;
+                $arrValues['texto_orden_cliente'] = $patron;
                 $arrValues['texto_producto'] = $patron;
             }
 
@@ -783,19 +823,9 @@ class AlmacenModel extends Mysql
             if (!is_array($arrResponse)) {
                 return [];
             }
-            // La firma de una venta también marca estatus 1. Solo una recepción fechada acredita retorno.
-            foreach ($arrResponse as &$pase) {
-                $total = (int)$pase['total_partidas'];
-                $pase['devuelto'] = $total > 0 && (int)$pase['partidas_devueltas'] === $total;
-                if ($pase['devuelto']) {
-                    $pase['requiere_devolucion'] = 0;
-                    $pase['dias_transcurridos'] = 0;
-                }
-            }
-            unset($pase);
-            return $arrResponse;
+            return array_map([$this, 'clasificarPase'], $arrResponse);
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
+            getLoggerSystem()->error(getMensajeError($th));
             return [];
         }
     }
@@ -840,17 +870,11 @@ class AlmacenModel extends Mysql
                         p.fchregistrocancela,
                         IFNULL(p.motivo_cancela, '') AS motivo_cancela,
                         p.firma_recibe,
-                        CASE 
-                            WHEN p.fchregistrocancela IS NOT NULL THEN 'CANCELADO'
-                            WHEN (p.firma_recibe IS NOT NULL AND TRIM(p.firma_recibe) != '') OR p.enviado = 1 THEN 'ENTREGADO'
-                            ELSE 'PENDIENTE'
-                        END AS estatus,
-                        CASE 
-                            WHEN (p.firma_recibe IS NOT NULL AND TRIM(p.firma_recibe) != '') OR p.enviado = 1 THEN
-                                GREATEST(0, DATEDIFF(COALESCE(DATE(p.fchregistroactualiza), CURRENT_DATE), p.fecha))
-                            ELSE
-                                GREATEST(0, DATEDIFF(CURRENT_DATE, p.fecha))
-                        END AS dias_transcurridos
+                        (SELECT COUNT(*) FROM tb_pases_salida_detalle d WHERE d.pase_salida_id = p.id) AS total_partidas,
+                        (SELECT COUNT(*) FROM tb_pases_salida_detalle d
+                         WHERE d.pase_salida_id = p.id AND d.estatus = 1
+                           AND d.fecha_retorno >= '1000-01-01') AS partidas_devueltas,
+                        GREATEST(0, DATEDIFF(CURRENT_DATE, COALESCE(DATE(p.fch_usuario_recibe), p.fecha))) AS dias_transcurridos
                     FROM tb_pases_salida p
                     LEFT JOIN tb_ventas v ON v.id = p.venta_id
                     LEFT JOIN cat_clientes c ON c.id = v.cliente_id
@@ -860,12 +884,12 @@ class AlmacenModel extends Mysql
                     LEFT JOIN cat_medico u_rec ON u_rec.ccvemedico = p.ccveusuario_recibe
                     WHERE p.id = :id";
             $arrResponse = $this->selectModel($sql, [':id' => $id]);
-            return is_array($arrResponse) ? $arrResponse : [];
+            return !empty($arrResponse) && is_array($arrResponse) ? $this->clasificarPase($arrResponse) : [];
         } catch (\Throwable $th) {
             if (function_exists('getLoggerSystem')) {
                 $logger = getLoggerSystem();
                 if ($logger && is_object($logger)) {
-                    $logger->error(getMensajeError($th, "AlmacenModel"));
+                    $logger->error(getMensajeError($th));
                 }
             }
             return [];
@@ -903,7 +927,7 @@ class AlmacenModel extends Mysql
             $arrResponse = $this->select($sql, [':pase_id' => $pase_id]);
             return is_array($arrResponse) ? $arrResponse : [];
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
+            getLoggerSystem()->error(getMensajeError($th));
             return [];
         }
     }
@@ -931,13 +955,13 @@ class AlmacenModel extends Mysql
             $arrResponse = $this->select($sql, [':pase_id' => $pase_id]);
             return is_array($arrResponse) ? $arrResponse : [];
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
+            getLoggerSystem()->error(getMensajeError($th));
             return [];
         }
     }
 
     /**
-     * Guarda la entrega física y firma digital en BASE64 en tb_pases_salida y actualiza partidas
+     * Guarda la entrega física y firma digital en BASE64 solo en tb_pases_salida.
      * 
      * @param int $pase_id
      * @param string $firma_base64
@@ -957,7 +981,7 @@ class AlmacenModel extends Mysql
                             enviado = 1,
                             sinc = 1,
                             fchregistroactualiza = NOW()
-                        WHERE id = :pase_id AND fchregistrocancela IS NULL";
+                        WHERE id = :pase_id AND fchregistrocancela IS NULL AND COALESCE(enviado, 0) IN (0, 1)";
             $resPase = $this->update($sqlPase, [
                 ':firma_recibe'   => $firma_base64,
                 ':nombre_recibe'  => $nombre_recibe,
@@ -965,23 +989,13 @@ class AlmacenModel extends Mysql
                 ':pase_id'        => $pase_id
             ]);
 
-            if ($resPase) {
-                // Al registrar entrega al receptor con firma digital:
-                // Si el motivo es VENTA concluye; si es préstamo/demo/garantía/servicio/consignación, el material queda entregado al cliente pero pendiente de retorno al almacén
-                $sqlDet = "UPDATE tb_pases_salida_detalle d
-                           JOIN tb_pases_salida p ON p.id = d.pase_salida_id
-                           SET d.estatus = CASE WHEN UPPER(TRIM(p.calidad_salida)) = 'VENTA' THEN 1 ELSE 0 END,
-                               d.fecha_retorno = NULL
-                           WHERE d.pase_salida_id = :pase_id";
-                $this->update($sqlDet, [':pase_id' => $pase_id]);
-                return $this->receptorEntregaGuardado($pase_id, $nombre_recibe, $usuario_recibe);
-            }
-            return false;
+            // La firma solo actualiza el encabezado. El escritorio registra las devoluciones por partida.
+            return $resPase && $this->receptorEntregaGuardado($pase_id, $nombre_recibe, $usuario_recibe);
         } catch (\Throwable $th) {
             if (function_exists('getLoggerSystem')) {
                 $logger = getLoggerSystem();
                 if ($logger && is_object($logger)) {
-                    $logger->error(getMensajeError($th, "AlmacenModel"));
+                    $logger->error(getMensajeError($th));
                 }
             }
             return false;
@@ -994,7 +1008,7 @@ class AlmacenModel extends Mysql
                     nombre_recibio_salida = :nombre_recibe,
                     ccveusuario_recibe = :usuario_recibe,
                     fchregistroactualiza = NOW()
-                WHERE id = :pase_id AND fchregistrocancela IS NULL";
+                WHERE id = :pase_id AND fchregistrocancela IS NULL AND COALESCE(enviado, 0) IN (0, 1)";
         return $this->update($sql, [
             ':nombre_recibe' => $nombre_recibe,
             ':usuario_recibe' => $usuario_recibe,
@@ -1024,22 +1038,20 @@ class AlmacenModel extends Mysql
         try {
             $pases = $this->getPasesSalidaData($filtros);
 
-            $totalPases           = count($pases);
+            $totalPases           = 0;
             $pendientesDevolucion = 0;
-            $entregados           = 0;
+            $conteos = array_fill_keys(self::KPI_PASE, 0);
             $menos15Dias          = 0;
             $de15a30Dias          = 0;
             $mas30Dias            = 0;
 
             foreach ($pases as $p) {
-                if (!empty($p['fchregistrocancela'])) {
+                if ($p['codigo_estatus'] === 2) {
                     continue;
                 }
-
+                $totalPases++;
+                $conteos[self::KPI_PASE[$p['codigo_estatus']]]++;
                 $dias = intval($p['dias_transcurridos']);
-                if ($p['estatus'] === 'ENTREGADO') {
-                    $entregados++;
-                }
                 if (empty($p['requiere_devolucion'])) {
                     continue;
                 }
@@ -1056,19 +1068,19 @@ class AlmacenModel extends Mysql
             return [
                 'total_pases'    => $totalPases,
                 'pendientes'     => $pendientesDevolucion,
-                'entregados'     => $entregados,
+                ...$conteos,
                 'menos_15_dias'  => $menos15Dias,
-                'de_15_a_30_dias'=> $de15a30Dias,
+                'de_15_a_30_dias' => $de15a30Dias,
                 'mas_30_dias'    => $mas30Dias
             ];
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
+            getLoggerSystem()->error(getMensajeError($th));
             return [
                 'total_pases'    => 0,
                 'pendientes'     => 0,
-                'entregados'     => 0,
+                ...array_fill_keys(self::KPI_PASE, 0),
                 'menos_15_dias'  => 0,
-                'de_15_a_30_dias'=> 0,
+                'de_15_a_30_dias' => 0,
                 'mas_30_dias'    => 0
             ];
         }
@@ -1087,10 +1099,6 @@ class AlmacenModel extends Mysql
             $agrupado = [];
 
             foreach ($pases as $p) {
-                if (!empty($p['fchregistrocancela'])) {
-                    continue;
-                }
-
                 $key = $p['nombre_cliente'] . '___' . $p['calidad_salida'];
                 if (!isset($agrupado[$key])) {
                     $agrupado[$key] = [
@@ -1099,7 +1107,7 @@ class AlmacenModel extends Mysql
                         'observaciones'   => [],
                         'total_pases'     => 0,
                         'pendientes'      => 0,
-                        'entregados'      => 0,
+                        ...array_fill_keys(self::KPI_PASE, 0),
                         'suma_dias'       => 0,
                         'promedio_dias'   => 0,
                         'pases_mas_30'    => 0
@@ -1111,12 +1119,10 @@ class AlmacenModel extends Mysql
                 if ($nota !== '') {
                     $agrupado[$key]['observaciones'][] = $p['folio'] . ': ' . $nota;
                 }
-                if ($p['estatus'] === 'ENTREGADO') {
-                    $agrupado[$key]['entregados']++;
-                }
+                $agrupado[$key][self::KPI_PASE[$p['codigo_estatus']]]++;
 
                 // Solo los pases abiertos aportan antigüedad al reporte.
-                if (empty($p['requiere_devolucion']) && ($p['devuelto'] || $p['estatus'] !== 'PENDIENTE')) {
+                if (empty($p['requiere_devolucion'])) {
                     continue;
                 }
                 $agrupado[$key]['pendientes']++;
@@ -1134,7 +1140,7 @@ class AlmacenModel extends Mysql
             unset($item);
 
             // Ordenar por pendientes DESC, pases_mas_30 DESC
-            usort($agrupado, function($a, $b) {
+            usort($agrupado, function ($a, $b) {
                 if ($b['pendientes'] !== $a['pendientes']) {
                     return $b['pendientes'] - $a['pendientes'];
                 }
@@ -1143,7 +1149,7 @@ class AlmacenModel extends Mysql
 
             return array_values($agrupado);
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
+            getLoggerSystem()->error(getMensajeError($th));
             return [];
         }
     }
@@ -1161,10 +1167,6 @@ class AlmacenModel extends Mysql
             $agrupado = [];
 
             foreach ($pases as $p) {
-                if (!empty($p['fchregistrocancela'])) {
-                    continue;
-                }
-
                 $key = $p['nombre_vendedor'] . '___' . $p['calidad_salida'];
                 if (!isset($agrupado[$key])) {
                     $agrupado[$key] = [
@@ -1173,7 +1175,7 @@ class AlmacenModel extends Mysql
                         'observaciones'   => [],
                         'total_pases'     => 0,
                         'pendientes'      => 0,
-                        'entregados'      => 0,
+                        ...array_fill_keys(self::KPI_PASE, 0),
                         'suma_dias'       => 0,
                         'promedio_dias'   => 0,
                         'pases_mas_30'    => 0
@@ -1185,12 +1187,10 @@ class AlmacenModel extends Mysql
                 if ($nota !== '') {
                     $agrupado[$key]['observaciones'][] = $p['folio'] . ': ' . $nota;
                 }
-                if ($p['estatus'] === 'ENTREGADO') {
-                    $agrupado[$key]['entregados']++;
-                }
+                $agrupado[$key][self::KPI_PASE[$p['codigo_estatus']]]++;
 
                 // Solo los pases abiertos aportan antigüedad al reporte.
-                if (empty($p['requiere_devolucion']) && ($p['devuelto'] || $p['estatus'] !== 'PENDIENTE')) {
+                if (empty($p['requiere_devolucion'])) {
                     continue;
                 }
                 $agrupado[$key]['pendientes']++;
@@ -1208,7 +1208,7 @@ class AlmacenModel extends Mysql
             unset($item);
 
             // Ordenar por pendientes DESC, pases_mas_30 DESC
-            usort($agrupado, function($a, $b) {
+            usort($agrupado, function ($a, $b) {
                 if ($b['pendientes'] !== $a['pendientes']) {
                     return $b['pendientes'] - $a['pendientes'];
                 }
@@ -1217,7 +1217,7 @@ class AlmacenModel extends Mysql
 
             return array_values($agrupado);
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
+            getLoggerSystem()->error(getMensajeError($th));
             return [];
         }
     }
@@ -1240,13 +1240,13 @@ class AlmacenModel extends Mysql
             $pasesCriticos = [];
 
             foreach ($pases as $p) {
+                if ($p['codigo_estatus'] === 2) {
+                    continue;
+                }
+
                 // Conteo motivos (Card 4)
                 $mot = $p['calidad_salida'];
                 $motivosCount[$mot] = ($motivosCount[$mot] ?? 0) + 1;
-
-                if (!empty($p['fchregistrocancela'])) {
-                    continue;
-                }
 
                 $motivoUpper = strtoupper(trim($p['calidad_salida'] ?? ''));
                 $esVenta = ($motivoUpper === 'VENTA');
@@ -1304,7 +1304,7 @@ class AlmacenModel extends Mysql
 
             // Ordenar A (Clientes): primero por mayor total de pendientes, luego por mayor días
             $topClientesList = array_values($cliPendientes);
-            usort($topClientesList, function($a, $b) {
+            usort($topClientesList, function ($a, $b) {
                 if ($b['total'] !== $a['total']) {
                     return $b['total'] - $a['total'];
                 }
@@ -1314,7 +1314,7 @@ class AlmacenModel extends Mysql
 
             // Ordenar B (Vendedores): primero por mayor total de pendientes, luego por mayor días
             $topVendedoresList = array_values($venPendientes);
-            usort($topVendedoresList, function($a, $b) {
+            usort($topVendedoresList, function ($a, $b) {
                 if ($b['total'] !== $a['total']) {
                     return $b['total'] - $a['total'];
                 }
@@ -1323,7 +1323,7 @@ class AlmacenModel extends Mysql
             $topVendedores = array_slice($topVendedoresList, 0, 5);
 
             // Ordenar C (Pases críticos / Mayor antigüedad por devolver): días DESC
-            usort($pasesCriticos, function($a, $b) {
+            usort($pasesCriticos, function ($a, $b) {
                 return $b['dias'] - $a['dias'];
             });
             $topPasesCriticos = array_slice($pasesCriticos, 0, 5);
@@ -1342,10 +1342,12 @@ class AlmacenModel extends Mysql
                 'top_vendedores'  => $topVendedores,
                 'pases_criticos'  => $topPasesCriticos,
                 'top_motivos'     => $topMotivos,
-                'total_urgentes'  => count(array_filter($pasesCriticos, function($it) { return $it['dias'] > 30; }))
+                'total_urgentes'  => count(array_filter($pasesCriticos, function ($it) {
+                    return $it['dias'] > 30;
+                }))
             ];
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
+            getLoggerSystem()->error(getMensajeError($th));
             return [
                 'top_clientes'    => [],
                 'top_vendedores'  => [],
@@ -1373,7 +1375,7 @@ class AlmacenModel extends Mysql
             $arrResponse = $this->select($sql, []);
             return is_array($arrResponse) ? $arrResponse : [];
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
+            getLoggerSystem()->error(getMensajeError($th));
             return [];
         }
     }
@@ -1395,7 +1397,7 @@ class AlmacenModel extends Mysql
             $arrResponse = $this->select($sql, []);
             return is_array($arrResponse) ? $arrResponse : [];
         } catch (\Throwable $th) {
-            getLoggerSystem()->error(getMensajeError($th, "AlmacenModel"));
+            getLoggerSystem()->error(getMensajeError($th));
             return [];
         }
     }
@@ -1448,7 +1450,7 @@ class AlmacenModel extends Mysql
             if (function_exists('getLoggerSystem')) {
                 $logger = getLoggerSystem();
                 if ($logger && is_object($logger)) {
-                    $logger->error(getMensajeError($th, "AlmacenModel"));
+                    $logger->error(getMensajeError($th));
                 }
             }
             return [];
@@ -1594,20 +1596,54 @@ class AlmacenModel extends Mysql
                 $arrValues[':fecha_inicio'] = $filtros['fecha_inicio'];
             }
             if (!empty($filtros['fecha_fin'])) {
-                $sql .= " AND n.fchNota <= :fecha_fin ";
+                $sql .= " AND n.fchNota < DATE_ADD(:fecha_fin, INTERVAL 1 DAY) ";
                 $arrValues[':fecha_fin'] = $filtros['fecha_fin'];
             }
 
-            // Filtro por Búsqueda General (folio, PO, persona, solicitante)
-            if (!empty($filtros['busqueda'])) {
-                $sql .= " AND (n.cNumNota LIKE :busqueda 
-                               OR n.cNumDocumentoSalida LIKE :busqueda 
-                               OR n.cNombreSolicita LIKE :busqueda 
-                               OR n.cRecibeNotaExterna LIKE :busqueda 
-                               OR n.cNombreRecibe LIKE :busqueda
-                               OR v.proyecto_id LIKE :busqueda
-                               OR v.titulo LIKE :busqueda) ";
-                $arrValues[':busqueda'] = '%' . trim($filtros['busqueda']) . '%';
+            // Preferir la orden de la nota. Solo buscar por venta cuando no se registró la orden.
+            // EXISTS conserva una fila por nota aunque la venta tenga varias facturas.
+            $texto = trim((string)($filtros['busqueda'] ?? ''));
+            if ($texto !== '') {
+                $patron = '%' . strtr(mb_substr($texto, 0, 200, 'UTF-8'), ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+                $sql .= " AND (CONCAT_WS(' ', n.cNumNota, n.cNumDocumentoSalida, n.cNombreSolicita,
+                              n.cNombreRecibe, n.cRecibeNotaExterna, n.cEntregaNotaExterna, n.cObservaciones,
+                              u_rec.cnombre, u_rec.cpriapellido, u_rec.csegapellido,
+                              u_ent.cnombre, u_ent.cpriapellido, u_ent.csegapellido,
+                              n.ccvealmacen, alm_orig.cdscalmacen, n.ccvealmacenDestino, alm_dest.cdscalmacen,
+                              n.cdscareaafectada_Destino, COALESCE(c.nombre_comercial,c.razon_social,'PÚBLICO GENERAL'),
+                              c.razon_social, v.cliente_final, v.proyecto_id, v.titulo, v.ccveusuario_vendedor,
+                              COALESCE(tda.cdsctipodoctoalmacen,'ORDEN DE COMPRA DE CLIENTE'),
+                              CASE WHEN n.iCancelada = 1 OR n.fchregistrocancela IS NOT NULL THEN 'Cancelada'
+                                   WHEN n.iContabilizada = 1 THEN 'Contabilizada' ELSE 'En proceso' END,
+                              CASE WHEN TRIM(n.firma_recibe) <> '' OR n.iFirmaRecibe = 1
+                                   THEN 'Con firma' ELSE 'Sin firma' END) LIKE :busq_nota ESCAPE '!'
+                          OR EXISTS (SELECT 1 FROM tb_notasalida_detalle d
+                                     WHERE d.cNumNotaSalida = n.cNumNota
+                                       AND (d.ccvematerial LIKE :busq_clave ESCAPE '!'
+                                            OR d.ccveMaterialAlmacen LIKE :busq_ccn ESCAPE '!'
+                                            OR d.cDescripcion LIKE :busq_descripcion ESCAPE '!'))
+                          OR EXISTS (SELECT 1 FROM cat_clientes cli WHERE cli.id = v.cliente_id
+                                     AND CONCAT_WS(' ', cli.nombre_comercial, cli.razon_social) LIKE :busq_cliente ESCAPE '!')
+                          OR EXISTS (SELECT 1 FROM cat_medico ven WHERE ven.ccvemedico = v.ccveusuario_vendedor
+                                     AND CONCAT_WS(' ', ven.cnombre, ven.cpriapellido, ven.csegapellido) LIKE :busq_vendedor ESCAPE '!')
+                          OR EXISTS (SELECT 1 FROM tb_pedidos_cliente pc
+                                     WHERE (pc.id = n.pedido_cliente_id OR (COALESCE(n.pedido_cliente_id,0) = 0
+                                            AND pc.venta_id = v.id AND pc.enviado = 1))
+                                       AND pc.num_orden_compra LIKE :busq_occ ESCAPE '!')
+                          OR EXISTS (SELECT 1 FROM tb_facturas f_busq
+                                     WHERE f_busq.venta_id = v.id
+                                       AND TRIM(COALESCE(f_busq.folio, '')) <> ''
+                                       AND TRIM(COALESCE(f_busq.uuid, '')) <> ''
+                                       AND f_busq.fch_timbrado IS NOT NULL AND f_busq.fch_timbrado > '0000-00-00 00:00:00'
+                                       AND (f_busq.fch_cancelacion IS NULL OR f_busq.fch_cancelacion = '0000-00-00')
+                                       AND COALESCE(f_busq.cancelada_contabilidad, 0) = 0
+                                       AND LOWER(TRIM(COALESCE(f_busq.sat_Estado, ''))) NOT IN ('cancelado', 'cancelada')
+                                       AND (f_busq.folio LIKE :busq_factura ESCAPE '!'
+                                            OR CONCAT_WS('-', NULLIF(TRIM(f_busq.serie), ''), TRIM(f_busq.folio)) LIKE :busq_factura_serie ESCAPE '!'))) ";
+                foreach ([':busq_nota', ':busq_clave', ':busq_ccn', ':busq_descripcion',
+                          ':busq_cliente', ':busq_vendedor', ':busq_occ', ':busq_factura', ':busq_factura_serie'] as $clave) {
+                    $arrValues[$clave] = $patron;
+                }
             }
 
             $sql .= " ORDER BY n.fchNota DESC, n.icvenotasalida DESC";
@@ -1618,7 +1654,7 @@ class AlmacenModel extends Mysql
             if (function_exists('getLoggerSystem')) {
                 $logger = getLoggerSystem();
                 if ($logger && is_object($logger)) {
-                    $logger->error(getMensajeError($th, "AlmacenModel::getNotasSalidaData"));
+                    $logger->error(getMensajeError($th));
                 }
             }
             return [];
@@ -1631,10 +1667,10 @@ class AlmacenModel extends Mysql
      * @param array $filtros
      * @return array
      */
-    public function getKpisNotasSalida(array $filtros = []): array
+    public function getKpisNotasSalida(array $filtros = [], ?array $notas = null): array
     {
         try {
-            $notas = $this->getNotasSalidaData($filtros);
+            $notas ??= $this->getNotasSalidaData($filtros);
 
             $totalNotas       = count($notas);
             $contabilizadas   = 0;
@@ -1683,7 +1719,7 @@ class AlmacenModel extends Mysql
             if (function_exists('getLoggerSystem')) {
                 $logger = getLoggerSystem();
                 if ($logger && is_object($logger)) {
-                    $logger->error(getMensajeError($th, "AlmacenModel::getKpisNotasSalida"));
+                    $logger->error(getMensajeError($th));
                 }
             }
             return [
@@ -1705,35 +1741,35 @@ class AlmacenModel extends Mysql
      * @param array $filtros
      * @return array
      */
-    public function getAnalisisNotasSalida(array $filtros = []): array
+    public function getAnalisisNotasSalida(array $filtros = [], ?array $notas = null): array
     {
         try {
-            $notas = $this->getNotasSalidaData($filtros);
+            $notas ??= $this->getNotasSalidaData($filtros);
 
             $clientesCount = [];
             $almacenesCount = [];
             $notasAtencion = [];
 
             foreach ($notas as $n) {
-                if ($n['estatus'] === 'CANCELADA') continue;
-
-                // Conteo por cliente
                 $cli = !empty($n['nombre_cliente']) ? $n['nombre_cliente'] : 'PÚBLICO GENERAL';
-                if (!isset($clientesCount[$cli])) {
-                    $clientesCount[$cli] = ['nombre' => $cli, 'notas' => 0, 'piezas' => 0];
-                }
-                $clientesCount[$cli]['notas']++;
-                $clientesCount[$cli]['piezas'] += floatval($n['total_piezas']);
+                if ($n['estatus'] === 'CANCELADA') continue;
+                if ($n['estatus'] === 'CONTABILIZADA') {
+                    if (!isset($clientesCount[$cli])) {
+                        $clientesCount[$cli] = ['nombre' => $cli, 'notas' => 0, 'piezas' => 0];
+                    }
+                    $clientesCount[$cli]['notas']++;
+                    $clientesCount[$cli]['piezas'] += floatval($n['total_piezas']);
 
-                // Conteo por almacén
-                $alm = !empty($n['almacen_origen']) ? $n['almacen_origen'] : $n['ccvealmacen'];
-                if (!isset($almacenesCount[$alm])) {
-                    $almacenesCount[$alm] = ['nombre' => $alm, 'notas' => 0, 'piezas' => 0];
+                    // Conteo por almacén
+                    $alm = !empty($n['almacen_origen']) ? $n['almacen_origen'] : $n['ccvealmacen'];
+                    if (!isset($almacenesCount[$alm])) {
+                        $almacenesCount[$alm] = ['nombre' => $alm, 'notas' => 0, 'piezas' => 0];
+                    }
+                    $almacenesCount[$alm]['notas']++;
+                    $almacenesCount[$alm]['piezas'] += floatval($n['total_piezas']);
                 }
-                $almacenesCount[$alm]['notas']++;
-                $almacenesCount[$alm]['piezas'] += floatval($n['total_piezas']);
 
-                // Alertas de atención: Sin firma o en proceso con más de 3 días
+                // Una nota contabilizada puede seguir pendiente de firma.
                 $dias = intval($n['dias_transcurridos']);
                 if ($n['tiene_firma'] == 0 || $n['estatus'] === 'EN PROCESO') {
                     $notasAtencion[] = [
@@ -1753,13 +1789,13 @@ class AlmacenModel extends Mysql
             usort($clientesCount, fn($a, $b) => $b['notas'] <=> $a['notas']);
             // Ordenar almacenes por notas desc
             usort($almacenesCount, fn($a, $b) => $b['notas'] <=> $a['notas']);
-            // Ordenar atención por días desc
-            usort($notasAtencion, fn($a, $b) => $b['dias'] <=> $a['dias']);
+            // Fecha de salida más reciente primero, con desempate por identificador.
+            usort($notasAtencion, fn($a, $b) => ($b['fecha'] <=> $a['fecha']) ?: ($b['id'] <=> $a['id']));
 
             return [
                 'top_clientes'      => array_slice($clientesCount, 0, 5),
                 'top_almacenes'     => array_slice($almacenesCount, 0, 5),
-                'alertas_atencion'  => array_slice($notasAtencion, 0, 8),
+                'alertas_atencion'  => array_slice($notasAtencion, 0, 4),
                 'total_atencion'    => count($notasAtencion)
             ];
         } catch (\Throwable $th) {
@@ -1851,7 +1887,7 @@ class AlmacenModel extends Mysql
             if (function_exists('getLoggerSystem')) {
                 $logger = getLoggerSystem();
                 if ($logger && is_object($logger)) {
-                    $logger->error(getMensajeError($th, "AlmacenModel::getNotaSalidaById"));
+                    $logger->error(getMensajeError($th));
                 }
             }
             return [];
@@ -1893,7 +1929,7 @@ class AlmacenModel extends Mysql
             if (function_exists('getLoggerSystem')) {
                 $logger = getLoggerSystem();
                 if ($logger && is_object($logger)) {
-                    $logger->error(getMensajeError($th, "AlmacenModel::getNotaSalidaDetalleItems"));
+                    $logger->error(getMensajeError($th));
                 }
             }
             return [];
@@ -1932,7 +1968,7 @@ class AlmacenModel extends Mysql
             if (function_exists('getLoggerSystem')) {
                 $logger = getLoggerSystem();
                 if ($logger && is_object($logger)) {
-                    $logger->error(getMensajeError($th, "AlmacenModel::saveFirmaNotaSalida"));
+                    $logger->error(getMensajeError($th));
                 }
             }
             return false;
@@ -1980,5 +2016,3 @@ class AlmacenModel extends Mysql
         }
     }
 }
-
-

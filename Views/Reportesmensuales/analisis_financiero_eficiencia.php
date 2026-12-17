@@ -11,13 +11,13 @@
             <div id="ventas-eficiencia-filtro-clasificacion" class="ventas-eficiencia-filtro-clasificacion" role="group" aria-label="Clasificación local del Comparativo General"></div>
             <div class="ventas-eficiencia-indicadores">
                 <?php foreach (['cotizado' => 'Total Cotizado', 'colocado' => 'Total Colocado', 'colocacion' => '% Colocación'] as $key => $label): ?>
-                    <div class="ventas-eficiencia-metrica ventas-eficiencia-<?= $key; ?>"><span><?= $esc($label); ?></span><strong id="ventas-eficiencia-<?= $key; ?>">—</strong></div>
+                    <div class="ventas-eficiencia-metrica ventas-eficiencia-<?= $key; ?>"><span><?= $esc($label); ?><i class="lfm-kpi-icono fa-solid <?= str_contains($key, 'colocacion') ? 'fa-percent' : 'fa-chart-column'; ?>" aria-hidden="true"></i></span><strong id="ventas-eficiencia-<?= $key; ?>">—</strong></div>
                 <?php endforeach; ?>
             </div>
             <div class="ventas-eficiencia-indicadores mt-3">
                 <?php foreach (['importe-cotizado' => 'Importe Cotizado (USD)', 'importe-colocado' => 'Importe Colocado (USD)', 'colocacion-monetaria' => '% Colocación Monetaria'] as $key => $label): ?>
                     <div class="ventas-eficiencia-metrica ventas-eficiencia-<?= $key; ?>">
-                        <span><?= $esc($label); ?></span><strong id="ventas-eficiencia-<?= $key; ?>">—</strong>
+                        <span><?= $esc($label); ?><i class="lfm-kpi-icono fa-solid <?= str_contains($key, 'colocacion') ? 'fa-percent' : 'fa-chart-column'; ?>" aria-hidden="true"></i></span><strong id="ventas-eficiencia-<?= $key; ?>">—</strong>
                         <?php if ($key === 'importe-colocado'): ?>
                             <small id="ventas-eficiencia-moneda-original" class="ventas-eficiencia-desglose">USD: — | MXN: —</small>
                             <small id="ventas-eficiencia-tipo-cambio" class="ventas-eficiencia-desglose">TC: — | Fecha TC: —</small>

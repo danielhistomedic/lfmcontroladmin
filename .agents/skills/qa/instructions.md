@@ -23,7 +23,7 @@ Verificar también la paginación activa en reposo, hover, foco de teclado y pul
 
 En la nueva plantilla verificar la fuente realmente renderizada en navegador. Si MS Reference Sans Serif no está disponible, registrar la alternativa local usada y comprobar que no haya recortes.
 
-En todos los módulos actuales y nuevos con `.lfm-modulo`, usar MS Reference Sans Serif con Arial y sans-serif como alternativas. Aplicar 11 px y peso 500 a etiquetas de formulario, 12 px a contenido, campos, botones, pestañas, textos de tarjetas, tablas y paginación, y 14 px a títulos y cifras de indicadores. Esta escala prevalece sobre las medidas generales de texto. Conservar iconos, dimensiones funcionales y estados.
+En todos los módulos actuales y nuevos con `.lfm-modulo`, usar MS Reference Sans Serif con Arial y sans-serif como alternativas. Aplicar 11 px y peso 500 a etiquetas de formulario, 12 px a contenido, campos, botones, pestañas, textos de tarjetas, tablas y paginación, 14 px a títulos de sección y 18 px con peso 700 a cifras de tarjetas KPI. Esta escala prevalece sobre las medidas generales de texto. Conservar iconos, dimensiones funcionales y estados.
 En la nueva plantilla, seguir [DataTables de Proyecto de Venta](../../rules/datatables.md#tablas-modulares). La barra superior adaptable reúne cantidad, acciones autorizadas, búsqueda y paginación. Mostrar el conteo y la selección debajo de la tabla. Fuera de la nueva plantilla conservar la paginación inferior de Órdenes de Compra Clientes.
 Medir en navegador los tres tamaños y verificar que solo haya un paginador por tabla, también al abrir Partidas, cambiar de página y alternar el tema.
 

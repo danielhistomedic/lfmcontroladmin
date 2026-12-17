@@ -1,0 +1,145 @@
+/* Tarjetas KPI. La capa da prioridad al estándar frente a utilidades Bootstrap y temas locales. */
+@layer lfm-kpi {
+    :root {
+        --kpi-panel: #fff;
+        --kpi-texto: #162a42;
+        --kpi-mudo: #50667b;
+        --kpi-borde: #dce5ee;
+        --kpi-azul: #075985;
+        --kpi-azul-bg: #f0f7fc;
+        --kpi-ambar: #75560b;
+        --kpi-ambar-bg: #fff9eb;
+        --kpi-verde: #146c43;
+        --kpi-verde-bg: #eaf6ef;
+        --kpi-rojo: #8b3540;
+        --kpi-rojo-bg: #fff4f5;
+    }
+    html.dark {
+        --kpi-panel: #202b3a;
+        --kpi-texto: #edf3fb;
+        --kpi-mudo: #c6d1e0;
+        --kpi-borde: #66758b;
+        --kpi-azul: #9ad7f4;
+        --kpi-azul-bg: #203448;
+        --kpi-ambar: #ead69b;
+        --kpi-ambar-bg: #383427;
+        --kpi-verde: #b7dfc6;
+        --kpi-verde-bg: #243d32;
+        --kpi-rojo: #edbac3;
+        --kpi-rojo-bg: #382a36;
+    }
+    :where(.executive-kpi, .kpi-card, .ventas-kpi, .declinados-indicadores > div, .ventas-eficiencia-metrica, .colocados-total) {
+        --tono-kpi: var(--kpi-azul);
+        --fondo-kpi: var(--kpi-azul-bg);
+        position: relative !important;
+        min-width: 0;
+        padding: 14px !important;
+        border: 1px solid var(--kpi-borde) !important;
+        border-top: 3px solid var(--tono-kpi) !important;
+        border-radius: 10px !important;
+        box-shadow: 0 2px 6px rgb(15 40 70 / 6%) !important;
+        background: var(--fondo-kpi) !important;
+        color: var(--kpi-texto) !important;
+        font-size: 12px !important;
+        text-align: left !important;
+        transform: none !important;
+    }
+    .executive-kpi-soon, .kpi-card:has(.kpi-icon[class*="bg-warning"]), .ventas-eficiencia-cotizado, .ventas-eficiencia-importe-cotizado {
+        --tono-kpi: var(--kpi-ambar); --fondo-kpi: var(--kpi-ambar-bg);
+    }
+    .executive-kpi-complete, .kpi-card:has(.kpi-icon[class*="bg-success"]), .ventas-kpi-pedidos,
+    .ventas-eficiencia-colocado, .ventas-eficiencia-importe-colocado, .colocados-total {
+        --tono-kpi: var(--kpi-verde); --fondo-kpi: var(--kpi-verde-bg);
+    }
+    .executive-kpi-late, .kpi-card:has(.kpi-icon[class*="bg-danger"]), .ventas-kpi-declinados,
+    .ventas-kpi-critico, .declinados-kpi-total {
+        --tono-kpi: var(--kpi-rojo); --fondo-kpi: var(--kpi-rojo-bg);
+    }
+    :is(.kpi-card,.ventas-kpi) > .card-body {
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        position: static !important;
+        text-align: left !important;
+        min-width: 0;
+    }
+    .executive-kpi, .ventas-kpi > .card-body, .kpi-card > .card-body.d-flex > div:last-child,
+    .declinados-indicadores > div > div, .ventas-eficiencia-metrica, .colocados-total {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        gap: 8px !important;
+        min-width: 0;
+    }
+    .kpi-card > .card-body.d-flex > div:last-child { width: 100%; align-self: stretch; }
+    .kpi-card .card-body > .row > :first-child:has(.kpi-icon) { display: contents; }
+    .executive-kpi-top { gap: 4px !important; align-items: start !important; }
+    .executive-kpi-top h4, .kpi-card .text-label, .ventas-kpi .card-body > div:first-child,
+    .declinados-indicadores > div > div > span, .ventas-eficiencia-metrica > span, .colocados-total > span {
+        display: block !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        color: var(--kpi-texto) !important;
+        line-height: 1.4 !important;
+        margin: 0 !important;
+        letter-spacing: normal !important;
+        text-transform: none !important;
+        overflow-wrap: anywhere;
+    }
+    .kpi-card .text-label, .ventas-kpi .card-body > div:first-child, .declinados-indicadores > div > div > span,
+    .ventas-eficiencia-metrica > span, .colocados-total > span {
+        min-height: 30px;
+        padding-right: 36px !important;
+    }
+    .kpi-card .kpi-icon, .lfm-kpi-icono, .declinados-kpi-icono {
+        position: absolute !important; right: 14px; top: 14px;
+    }
+    .executive-kpi-top > i, .kpi-card .kpi-icon, .lfm-kpi-icono, .declinados-kpi-icono {
+        display: grid !important;
+        place-items: center;
+        width: 30px !important;
+        height: 30px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 16px !important;
+        color: var(--tono-kpi) !important;
+        background: var(--kpi-panel) !important;
+        border-radius: 8px !important;
+        pointer-events: none;
+    }
+    .kpi-card .kpi-icon i { font-size: 16px !important; color: inherit !important; }
+    .executive-kpi-value, .kpi-card .text-amount, .ventas-kpi .ventas-valor, .declinados-indicadores strong,
+    .ventas-eficiencia-metrica > strong, .colocados-total > strong, .kpi-card [id^="lbl_meta_"].fw-bold {
+        font-size: var(--lfm-kpi-valor,18px) !important;
+        font-weight: 700 !important;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.4 !important;
+        letter-spacing: normal !important;
+        margin: 0 !important;
+        overflow-wrap: anywhere;
+        color: var(--tono-kpi) !important;
+    }
+    .executive-kpi-caption, .kpi-card :is(small,.text-muted:not(.text-amount)), .ventas-kpi small,
+    .declinados-indicadores small, .ventas-eficiencia-metrica small, .colocados-total > small {
+        font-size: 12px !important;
+        line-height: 1.4 !important;
+        color: var(--kpi-mudo) !important;
+    }
+    .executive-kpi-caption, .kpi-card .text-amount + small, .ventas-kpi small:first-of-type { margin-top: auto !important; }
+    .executive-kpi-filter[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--tono-kpi) !important; }
+    .row:has(> div > :is(.executive-kpi,.ventas-kpi,.kpi-card)) { --bs-gutter-x: 12px; --bs-gutter-y: 12px; }
+    .row > div:has(> .kpi-card.h-100, > .executive-kpi, > .ventas-kpi) {
+        min-width: 0;
+        padding-inline: 6px !important;
+    }
+    #container_kpi_cards.row > div:has(> .kpi-card) { flex: 1 0 25%; max-width: 50%; }
+    @media (max-width: 1100px) {
+        .row > div:has(> .kpi-card.h-100, > .executive-kpi, > .ventas-kpi) { flex: 0 0 50% !important; max-width: 50% !important; }
+        .declinados-indicadores, .ventas-eficiencia-indicadores, .colocados-monedas { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+    }
+    @media (max-width: 420px) {
+        .row > div:has(> .kpi-card.h-100, > .executive-kpi, > .ventas-kpi) { flex: 0 0 100% !important; max-width: 100% !important; }
+        .declinados-indicadores, .ventas-eficiencia-indicadores, .colocados-monedas { grid-template-columns: minmax(0,1fr) !important; }
+    }
+}

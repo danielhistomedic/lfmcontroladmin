@@ -322,7 +322,7 @@ html.dark .seguimiento-ordenes-cliente .historial-seguimientos {
 #panel_kpis .executive-kpi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
 #panel_kpis .executive-kpi-top h4 { margin: 0; font-family: var(--font-family-report); color: var(--oc-text); font-size: var(--font-body); font-weight: var(--font-weight-semibold); line-height: var(--line-height-heading); }
 #panel_kpis .executive-kpi-top > i { display: flex; justify-content: center; align-items: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 8px; background: var(--oc-surface); color: var(--exec-tone); font-size: 16px; }
-#panel_kpis .executive-kpi-value { color: var(--exec-tone); font-size: 18px; font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); margin: .625rem 0 .5rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#panel_kpis .executive-kpi-value { color: var(--exec-tone); font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); margin: .625rem 0 .5rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 #panel_kpis .executive-kpi-caption { margin-top: auto; color: var(--oc-muted); font-size: var(--font-small); line-height: var(--line-height-normal); }
 #panel_kpis .executive-footnote { color: var(--oc-muted); font-size: var(--font-small); line-height: var(--line-height-normal); }
 html.dark #panel_kpis .executive-kpi-open { --exec-tone: #9ad7f4; --exec-surface: #203448; }
